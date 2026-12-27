@@ -117,7 +117,20 @@ const clean=s=>s.replace(/[!.,?]/g,'').replace(/\s+/g,' ').trim();
 // German age: where the test placed you, plus one year for every ten finished lessons
 const myAge=()=>Math.min(13,(S.d&&S.d.done?age():1)+Math.floor(S.done.length/10));
 const stageOf=a=>STAGES.findIndex(([x,y])=>a>=x&&a<=y);
-const nextLesson=()=>{const i=LESSONS.findIndex((_,k)=>!S.done.includes(k));return i<0?0:i};
+// lesson to start from, chosen by the placement test (listening, reading, writing)
+const level=()=>Math.floor((S.d.passed[0]+S.d.passed[1]+S.d.passed[2])/3);
+const recommend=()=>S.d.done?[0,2,5,8,8][level()]:0;
+const startAt=()=>S.fromFirst?0:recommend();
+const nextLesson=()=>{const n=LESSONS.length,s=startAt();for(let i=0;i<n;i++){const k=(s+i)%n;if(!S.done.includes(k))return k}return 0};
+function advice(){
+  const p=S.d.passed.slice(0,3),min=Math.min(...p),names=['듣기','읽기','쓰기'];
+  const tips=['글자를 보기 전에 두 번 더 들어 보세요.','새 단어를 모두 눌러 뜻을 확인하세요.','정답을 확인한 뒤 한 번 더 써 보세요.'];
+  return min===Math.max(...p)?'':`<div><b>${names[p.indexOf(min)]}</b>를 더 챙기면 좋아요. ${tips[p.indexOf(min)]}</div>`;
+}
+function recommendCard(){
+  const r=recommend(),why=['기초부터 차근차근 가는 게 좋아요.','인사말은 아는 편이라 조금 건너뛰어요.','기본 문장을 알고 있어 중간부터 가요.','첫 열 강은 쉬울 수 있어요. 뒷부분으로 확인해 보세요.','첫 열 강은 쉬울 수 있어요. 뒷부분으로 확인해 보세요.'][level()];
+  return `<div class="card warm"><b style="font-size:18px">추천: ${r+1}강 · ${LESSONS[r].t}부터</b><div>${why}</div>${advice()}${r?`<button data-act="first" class="${S.fromFirst?'on':''}">${S.fromFirst?'✓ 1강부터 하기로 했어요':'그래도 1강부터 할래요'}</button>`:''}</div>`;
+}
 
 const V={
 diag:diagView,
@@ -129,7 +142,7 @@ ${ready?`<button class="go" data-lesson="${k}">${S.done.length===LESSONS.length?
 <div class="row"><button data-go="list">📒 단어장 (${S.words.length})</button>${S.d.done?'<button data-go="result">📝 진단 결과</button>':'<button data-go="map">🌱 성장 지도</button>'}</div>
 ${ready?'':'<button class="link" data-act="skip">부모 확인용: 진단 없이 강의 보기</button>'}`},
 
-lessons:()=>`<button class="link" data-go="home">← 처음으로</button><h1>강의 목록</h1><div class="card">${LESSONS.map((l,k)=>`<button data-lesson="${k}" style="justify-content:space-between"><span>${k+1}강 · ${l.t}</span><span>${S.done.includes(k)?'✓':''}</span></button>`).join('')}</div>`,
+lessons:()=>`<button class="link" data-go="home">← 처음으로</button><h1>강의 목록</h1><div class="card">${LESSONS.map((l,k)=>`<button data-lesson="${k}" style="justify-content:space-between"><span>${k+1}강 · ${l.t}</span><span>${S.done.includes(k)?'✓':S.d.done&&k===startAt()?'추천 시작':''}</span></button>`).join('')}</div>`,
 
 map:()=>{const a=myAge(),now=stageOf(a);return `<button class="link" data-go="home">← 처음으로</button><h1>성장 지도 · 지금 ${a}살</h1>
 <div class="card sub">B1 · 고등학교 (19살 졸업)<br>A2 · 중학교 (16살 졸업)</div>
@@ -188,7 +201,8 @@ app.addEventListener('click',e=>{
   if(d.act==='qsend'){if(!S.d.text.trim())return;answer(clean(S.d.text).toLowerCase()===BANK[2][S.d.l][S.d.i][2].toLowerCase());draw(true);return}
   if(d.act==='resume'){S.d.pause=false;draw(true);return}
   if(d.act==='reveal'){S.d.show=true;draw(false);return}
-  if(d.act==='retake'){S.d=newTest();S.view='diag';draw(true);return}
+  if(d.act==='first'){S.fromFirst=!S.fromFirst;draw(false);return}
+  if(d.act==='retake'){S.fromFirst=false;S.d=newTest();S.view='diag';draw(true);return}
   if(d.act==='skip'){S.skip=true;draw(true);return}
   if(d.act==='finish'){hush();if(!S.done.includes(S.n))S.done.push(S.n);S.view='home';draw(true);return}
   if(d.word){S.pick=d.word;say(d.word,0.7)}

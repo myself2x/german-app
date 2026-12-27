@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>독일어 첫걸음</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="독일어 첫걸음">
+<meta name="claude:search" content="A Korean-language beginner German course for phones: a placement test, ten short lessons with listening, reading, speaking, writing and exam instructions, a word list, and a growth map where a character ages with progress.">
+<style>
+:root{--blue:#2b3fb5;--ink:#17203a;--sub:#4b5573;--bg:#f5f6fb;--cta:#c2410c;--soft:#e6e9f4;--warm:#fff6dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main{max-width:430px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;gap:12px}
+h1{font-size:21px;margin:0}
+.card{background:#fff;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.warm{background:var(--warm)}
+button,.btn{min-height:48px;border-radius:14px;border:2px solid var(--blue);background:#fff;color:var(--blue);font-family:inherit;font-weight:700;font-size:16px;padding:6px 12px;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px}
+button.on{background:var(--blue);color:#fff}
+button.go{background:var(--cta);border-color:var(--cta);color:#fff;min-height:56px;font-size:18px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.tabs button{min-height:40px;padding:0;border:0;border-radius:10px;background:var(--soft);color:var(--ink);font-size:13px}
+.tabs button.on{background:var(--blue);color:#fff}
+.de{font-size:22px;font-weight:700}
+.sub{color:var(--sub);font-size:14px}
+.words{display:flex;flex-wrap:wrap;gap:8px}
+.words button{border:0;background:var(--soft);color:var(--ink);font-size:20px}
+input{width:100%;min-height:52px;border-radius:12px;border:2px solid #8b91ab;padding:0 12px;font-size:18px;font-family:inherit}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ok{background:#d9f2e0;padding:2px 0}
+.bad{background:#ffd5cc;color:#9b1c00;border-radius:8px;padding:2px 3px;font-weight:700}
+.link{border:0;background:transparent;text-decoration:underline;min-height:40px;font-weight:400;font-size:14px;align-self:flex-start;padding:0}
+.ex{background:var(--soft);border-radius:12px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dg{display:flex;flex-direction:column;gap:8px}
+.dg .card{padding:10px 12px;gap:7px;border-radius:14px}
+.dg button:not(.link){min-height:42px;padding:4px 10px}
+.dg input{min-height:44px}
+.dg .de{font-size:19px;line-height:1.35}
+.dg .link{min-height:30px;align-self:center}
+main:has(.dg){padding-top:calc(env(safe-area-inset-top) + 8px);padding-bottom:calc(env(safe-area-inset-bottom) + 8px);padding-left:12px;padding-right:12px}
+main{padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 8px);gap:7px}
+h1{font-size:18px}
+.card{padding:9px 12px;gap:6px;border-radius:14px}
+button,.btn{min-height:40px;padding:3px 10px}
+button.go{min-height:46px}
+.tabs button{min-height:34px}
+.link{min-height:26px}
+input{min-height:42px}
+.de{font-size:19px;line-height:1.35}
+.words button{font-size:18px}
+.ex{padding:6px 10px}
+.mia{width:52px;height:52px;flex-shrink:0}
+.mia .mouth{transform-origin:40px 52px}
+body.talk .mia .mouth{animation:talk .28s ease-in-out infinite alternate}
+@keyframes talk{from{transform:scaleY(.5)}to{transform:scaleY(2.6)}}
+.top{display:flex;align-items:center;gap:10px}
+.map{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.map>div{border:1px solid #d5d9ea;border-radius:12px;background:#fff;text-align:center;padding:4px 0;font-size:11px;color:var(--sub)}
+.map>div.now{border:3px solid var(--cta);background:var(--warm)}
+.map>div.later svg{opacity:.35}
+.map svg{width:54px;height:80px;display:block;margin:0 auto}
+.les{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.les button{padding:0}
+.les button.done{background:#d9f2e0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="lessons.js"></script>
+<script src="chars.js"></script>
+<script src="diag.js"></script>
+<script>
+const KEY='de-lesson1';
+let S={view:'home',name:'',words:[],seen:false,why:false,typed:'',result:null,apply:'',exam:'',pick:'',d:null,n:0,done:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const name=()=>S.name.trim()||'Min';
+const fill=t=>t.replace(/\{n\}/g,name());
+const L=()=>LESSONS[S.n]||LESSONS[0];
+const DICT={};
+LESSONS.forEach(l=>[...l.words,l.ins.w].forEach(([w,...r])=>DICT[w]=r));
+
+function say(text,rate=0.9,lang='de-DE'){
+  if(!('speechSynthesis' in window)){alertLine();return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate;
+  const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').startsWith(lang.slice(0,2)));
+  if(v)u.voice=v;
+  u.onstart=()=>document.body.classList.add('talk');
+  u.onend=u.onerror=()=>document.body.classList.remove('talk');
+  speechSynthesis.speak(u);
+}
+function hush(){if('speechSynthesis' in window)speechSynthesis.cancel();document.body.classList.remove('talk')}
+function alertLine(){if(!document.getElementById('nosound'))app.insertAdjacentHTML('afterbegin','<div id="nosound" class="card warm">이 화면에서는 소리를 낼 수 없어요. 크롬이나 사파리에서 열어 보세요.</div>')}
+const sp=(t,label='천천히',r=0.6)=>`<button data-say="${esc(t)}" data-rate="${r}">🔊 ${label}</button>`;
+const both=t=>`<div class="row">${sp(t)}${sp(t,'보통 속도',0.95)}</div>`;
+const go=(v,t)=>`<button class="go" data-go="${v}">${t}</button>`;
+const steps=[['listen','1. 듣기'],['read','2. 읽기'],['speak','3. 말하기'],['write','4. 쓰기'],['use','5. 응용']];
+const head=cur=>`<div class="top">${MIA}<div style="flex:1"><h1>${S.n+1}강 · ${L().t}</h1><button class="link" data-go="home">← 처음으로</button></div></div><div class="tabs">${steps.map(([v,t])=>`<button data-go="${v}" class="${v===cur?'on':''}">${t}</button>`).join('')}</div>`;
+
+// letters that differ from the answer (longest common subsequence)
+function diff(a,b){
+  const x=[...a],y=[...b],M=Array.from({length:x.length+1},()=>Array(y.length+1).fill(0));
+  for(let i=x.length-1;i>=0;i--)for(let j=y.length-1;j>=0;j--)M[i][j]=x[i].toLowerCase()===y[j].toLowerCase()?M[i+1][j+1]+1:Math.max(M[i+1][j],M[i][j+1]);
+  let i=0,j=0,out='',miss=0;
+  while(j<y.length){
+    if(i<x.length&&x[i].toLowerCase()===y[j].toLowerCase()){out+=`<span class="ok">${esc(y[j])}</span>`;i++;j++}
+    else if(i<x.length&&M[i+1][j]>=M[i][j+1]){i++;miss++}
+    else{out+=`<span class="bad">${y[j]===' '?'␣':esc(y[j])}</span>`;j++;miss++}
+  }
+  return {out,miss:miss+x.length-i};
+}
+const clean=s=>s.replace(/[!.,?]/g,'').replace(/\s+/g,' ').trim();
+
+// German age: where the test placed you, plus one year for every ten finished lessons
+const myAge=()=>Math.min(13,(S.d&&S.d.done?age():1)+Math.floor(S.done.length/10));
+const stageOf=a=>STAGES.findIndex(([x,y])=>a>=x&&a<=y);
+const nextLesson=()=>{const i=LESSONS.findIndex((_,k)=>!S.done.includes(k));return i<0?0:i};
+
+const V={
+diag:diagView,
+result:()=>S.d.done?resultView():diagView(),
+home:()=>{const ready=S.d.done||S.skip,k=nextLesson(),started=S.d.a||S.d.l||S.d.i;return `<div class="top">${MIA}<div style="flex:1"><h1>Hallo${S.name.trim()?', '+esc(name()):''}! 👋</h1><button class="link" data-say="Hallo! Ich bin Mia, deine Lehrerin." data-rate="0.8">🔊 선생님 인사 듣기</button></div></div>
+<div class="card"><label for="name" class="sub">독일어로 부를 내 이름 (영어 글자)</label><input id="name" value="${esc(S.name)}" placeholder="Min" autocomplete="off" maxlength="20"></div>
+${S.d.done?`<div class="card" style="flex-direction:row;align-items:center"><div style="width:60px">${CHARS[stageOf(myAge())].replace('<svg ','<svg style="width:60px;height:90px" ')}</div><div style="flex:1"><b style="font-size:20px">독일어 ${myAge()}살</b><div class="sub">끝낸 강의 ${S.done.length} / ${LESSONS.length}</div></div><button data-go="map">성장 지도</button></div>`:''}
+${ready?`<button class="go" data-lesson="${k}">${S.done.length===LESSONS.length?'1강부터 복습':(k+1)+'강 시작 · '+LESSONS[k].t}</button><button data-go="lessons">📚 강의 목록</button>`:'<div class="card warm">먼저 진단 평가로 지금 실력을 확인해요.<br>이틀로 나눠서, 원하면 한 번에 해요. 어려우면 일찍 끝나요.</div>'+go('diag',started?'진단 평가 이어서 하기':'진단 평가 시작')}
+<div class="row"><button data-go="list">📒 단어장 (${S.words.length})</button>${S.d.done?'<button data-go="result">📝 진단 결과</button>':'<button data-go="map">🌱 성장 지도</button>'}</div>
+${ready?'':'<button class="link" data-act="skip">부모 확인용: 진단 없이 강의 보기</button>'}`},
+
+lessons:()=>`<button class="link" data-go="home">← 처음으로</button><h1>강의 목록</h1><div class="card">${LESSONS.map((l,k)=>`<button data-lesson="${k}" style="justify-content:space-between"><span>${k+1}강 · ${l.t}</span><span>${S.done.includes(k)?'✓':''}</span></button>`).join('')}</div>`,
+
+map:()=>{const a=myAge(),now=stageOf(a);return `<button class="link" data-go="home">← 처음으로</button><h1>성장 지도 · 지금 ${a}살</h1>
+<div class="card sub">B1 · 고등학교 (19살 졸업)<br>A2 · 중학교 (16살 졸업)</div>
+<b>A1 · 자라는 내 모습 (13살 졸업)</b><div class="map">${STAGES.map(([x,y,n,t],i)=>`<div class="${i===now?'now':i>now?'later':''}">${CHARS[i]}<b>${n}</b><br>${i===now?'지금 나':t}</div>`).join('')}<div style="display:flex;align-items:center;justify-content:center">A1<br>졸업장</div></div>
+<div class="card">지금 열린 강의 ${LESSONS.length}개 중 ${S.done.length}개를 끝냈어요.<div class="sub">진단 결과가 시작 나이가 되고, 열 강을 끝낼 때마다 한 살 자라요.</div></div>`},
+
+listen:()=>{const l=L();return head('listen')+`<div class="card"><div style="font-size:36px;text-align:center">${l.pic}</div><div style="text-align:center;font-weight:700">${esc(fill(l.ko))}</div>${both(fill(l.de))}</div>
+<div class="card"><div class="sub">먼저 귀로만 들어 보세요.</div>${S.seen?`<div class="de" lang="de">${esc(fill(l.de))}</div><div class="sub">${esc(fill(l.pr))}</div>`:'<button data-act="seen">글자 보기</button>'}</div>${go('read','다음: 읽기')}`},
+
+read:()=>{const l=L(),p=l.words.find(w=>w[0]===S.pick);return head('read')+`<div class="card"><div class="de" lang="de">${esc(fill(l.de))}</div><div class="sub">${esc(fill(l.pr))}</div>${both(fill(l.de))}<div class="sub">새 단어를 눌러 보세요</div><div class="words" lang="de">${l.words.map(([w])=>`<button data-word="${w}" class="${S.pick===w?'on':''}">${w}</button>`).join('')}</div></div>
+${p?`<div class="card warm"><div><b class="de">${p[0]}</b> (${p[2]}) ${p[1]}</div><div class="row">${sp(p[0],'단어 듣기',0.7)}<button data-add="${p[0]}">${S.words.includes(p[0])?'담았어요 ✓':'단어장에 담기'}</button></div></div>`:''}
+<button data-act="why">왜 이렇게 써요?</button>${S.why?`<div class="card">${l.why}</div>`:''}${go('speak','다음: 말하기')}`},
+
+speak:()=>{const l=L();return head('speak')+`<div class="card"><div class="de" lang="de">${esc(fill(l.de))}</div><div class="sub">${esc(fill(l.pr))}</div>${both(fill(l.de))}</div>
+<div class="card warm"><b>Mia 선생님</b><div>듣고 나서 소리 내어 세 번 따라 해 보세요.</div><button data-ko="${esc(l.tip)}">🔊 선생님 설명 듣기</button></div>
+<div class="sub">발음 채점은 아직 없어요.</div>${go('write','따라 했어요 · 쓰기')}`},
+
+write:()=>{const l=L();return head('write')+`<div class="card"><div class="sub">듣고, 들은 문장을 써 보세요.</div>${both(fill(l.de))}<input id="typed" value="${esc(S.typed)}" lang="de" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="들은 문장">
+<div class="keys">${['ä','ö','ü','ß'].map(k=>`<button data-key="${k}">${k}</button>`).join('')}</div><button data-act="check">정답 확인</button>
+${S.result?`<div style="font-size:19px" lang="de">${S.result.out}</div><b>${S.result.msg}</b><button data-ko="${S.result.msg}">🔊 선생님 설명 듣기</button><div class="sub" lang="de">정답: ${esc(fill(l.de))}</div>`:''}</div>${go('use','다음: 응용')}`},
+
+use:()=>{const l=L(),o=[['a',fill(l.ans)],['b',fill(l.no)]];if(S.n%2)o.reverse();return head('use')+`<div class="card warm"><div>Mia 선생님이 물어봐요</div><div class="de" lang="de">${l.q[0]}</div><div class="sub">${l.q[1]} (${l.q[2]})</div>${both(l.q[0])}</div>
+<div class="card"><div>알맞은 대답을 고르세요.</div>${o.map(([k,t])=>`<button data-apply="${k}" class="${S.apply===k?'on':''}" lang="de">${esc(t)}</button>`).join('')}
+${S.apply?`<b>${S.apply==='a'?'맞아요! 이제 소리 내어 대답해 보세요.':l.hint}</b>`:''}</div>${go('exam','다음: 오늘의 지시문')}`},
+
+exam:()=>{const x=L().ins,old=S.n>0?LESSONS[S.n-1].ins:null,ok=S.exam===(x.r?'r':'f');return `<button class="link" data-go="use">← 이전</button><h1>오늘의 지시문</h1>
+<div class="card" style="background:var(--blue);color:#fff"><div class="de" lang="de">${x.de}</div><div>${x.pr}</div><div>${x.ko}</div>${both(x.de)}</div>
+<div class="card"><div class="ex"><div><b lang="de">${x.w[0]}</b><div class="sub">${x.w[1]} · ${x.w[2]}</div></div><div style="display:flex;gap:6px"><button data-say="${x.w[0]}" data-rate="0.7" aria-label="단어 듣기">🔊</button><button data-add="${x.w[0]}" aria-label="단어장에 담기">${S.words.includes(x.w[0])?'✓':'＋'}</button></div></div>
+${old?`<div class="sub">지난 지시문: <b lang="de">${old.de}</b> ${old.ko}</div>`:''}</div>
+<div class="card"><div class="de" lang="de">${x.text}</div><div lang="de">${x.st}</div>
+<div class="row"><button data-exam="r" class="${S.exam==='r'?'on':''}">Richtig 맞음</button><button data-exam="f" class="${S.exam==='f'?'on':''}">Falsch 틀림</button></div>
+${S.exam?`<b>${ok?'정답이에요!':'글을 다시 읽고 골라 보세요.'}</b>`:''}</div><button class="go" data-act="finish">오늘 강의 끝내기</button>`},
+
+list:()=>`<button class="link" data-go="home">← 처음으로</button><h1>내 단어장</h1>
+${S.words.length?'':'<div class="card">아직 비어 있어요. 강의에서 단어를 담아 보세요.</div>'}
+${S.words.filter(w=>DICT[w]).map(w=>{const [ko,pr,ex,exko]=DICT[w];return `<div class="card"><div class="ex" style="background:none;padding:0"><div><b class="de" lang="de">${w}</b> <span class="sub">${ko}</span><div class="sub">${pr}</div></div><button data-say="${w}" data-rate="0.7" aria-label="${w} 듣기">🔊</button></div>
+<div class="ex"><div><b lang="de">${ex}</b><div class="sub">${exko}</div></div><button data-say="${ex}" data-rate="0.8" aria-label="예문 듣기">🔊</button></div>
+<a class="btn" target="_blank" rel="noopener" href="https://dict.naver.com/dekodict/#/search?query=${encodeURIComponent(w.replace(/^(der|die|das) /,''))}">네이버 사전에서 보기 ↗</a></div>`}).join('')}`
+};
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function ensure(){if(!S.d||!S.d.raw)S.d=newTest();if(!Array.isArray(S.done))S.done=[];if(!LESSONS[S.n])S.n=0}
+function draw(top){ensure();if(!V[S.view])S.view='home';app.innerHTML=V[S.view]();save();fit();if(top)scrollTo(0,0)}
+function fit(){app.style.zoom=1;const need=app.offsetHeight;if(need>innerHeight)app.style.zoom=Math.max(0.8,innerHeight/need)}
+addEventListener('resize',()=>{if(!/INPUT/.test(document.activeElement.tagName))fit()});
+function fresh(){S.seen=false;S.why=false;S.pick='';S.typed='';S.result=null;S.apply='';S.exam=''}
+app.addEventListener('input',e=>{if(e.target.id==='name'){S.name=e.target.value;save()}if(e.target.id==='qtext'){S.d.text=e.target.value;save()}if(e.target.id==='typed'){S.typed=e.target.value;save()}});
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.say){say(d.say,+d.rate);return}
+  if(d.ko){say(d.ko,1,'ko-KR');return}
+  if(d.key){const i=document.getElementById('typed')||document.getElementById('qtext'),a=i.selectionStart??i.value.length,z=i.selectionEnd??a;i.setRangeText(d.key,a,z,'end');if(i.id==='typed')S.typed=i.value;else S.d.text=i.value;i.focus();save();return}
+  if(d.lesson!==undefined){hush();S.n=+d.lesson;fresh();S.view='listen';draw(true);return}
+  if(d.go){hush();if(d.go==='listen'&&(S.view==='home'||S.view==='result')){S.n=nextLesson();fresh()}S.view=d.go;draw(true);return}
+  if(d.ans!==undefined){hush();answer(d.ans==='1');draw(true);return}
+  if(d.act==='qsend'){if(!S.d.text.trim())return;answer(clean(S.d.text).toLowerCase()===BANK[2][S.d.l][S.d.i][2].toLowerCase());draw(true);return}
+  if(d.act==='resume'){S.d.pause=false;draw(true);return}
+  if(d.act==='reveal'){S.d.show=true;draw(false);return}
+  if(d.act==='retake'){S.d=newTest();S.view='diag';draw(true);return}
+  if(d.act==='skip'){S.skip=true;draw(true);return}
+  if(d.act==='finish'){hush();if(!S.done.includes(S.n))S.done.push(S.n);S.view='home';draw(true);return}
+  if(d.word){S.pick=d.word;say(d.word,0.7)}
+  if(d.add&&!S.words.includes(d.add))S.words.push(d.add);
+  if(d.act==='seen')S.seen=true;
+  if(d.act==='why')S.why=!S.why;
+  if(d.act==='check'){
+    const t=clean(S.typed),a=clean(fill(L().de));
+    if(!t)return;
+    const r=diff(t,a);
+    const msg=t===a?'완벽해요!':t.toLowerCase()===a.toLowerCase()?'거의 맞았어요. 대문자를 확인해 보세요.':r.miss<=2?'거의 맞았어요. 색칠된 글자를 확인해 보세요.':'다시 듣고 천천히 써 보세요.';
+    S.result={out:r.out,msg};
+    // often-missed words go to the word list
+    L().words.forEach(([w])=>{const k=w.replace(/^(der|die|das) /,'').toLowerCase();if(a.toLowerCase().includes(k)&&!t.toLowerCase().includes(k)&&!S.words.includes(w))S.words.push(w)});
+  }
+  if(d.apply)S.apply=d.apply;
+  if(d.exam)S.exam=d.exam;
+  draw(false);
+});
+const h=window.claude&&window.claude.hot;
+h&&h.snapshot&&h.snapshot(()=>S);
+const boot=data=>{if(data&&data.view)Object.assign(S,data);ensure();draw()};
+h&&h.ready?h.ready(boot):boot((h&&h.data)||null);
+</script>
+</body>
+</html>

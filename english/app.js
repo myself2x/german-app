@@ -9,6 +9,8 @@ const saveKey=()=>{try{localStorage.setItem(AZ,JSON.stringify(az))}catch(e){}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const app=document.getElementById('app');
+const CHECK={type:'read',text:'Nice to meet you.'};
+let checked=null,voice='';
 let mic=null,busy=false,note='',turn=0,playing=false,failed=false;
 
 // ---- sound: Microsoft voice when a key is set, the phone's own voice otherwise ----
@@ -33,7 +35,7 @@ function phoneVoice(text){
   });
 }
 async function play(text){
-  if(!az.key)return phoneVoice(text);
+  voice='phone';if(!az.key)return phoneVoice(text);
   try{
     const a=audioCtx();await loadSdk();
     const K=window.SpeechSDK,cfg=K.SpeechConfig.fromSubscription(az.key,az.region);
@@ -42,7 +44,7 @@ async function play(text){
     const data=await new Promise((ok,no)=>syn.speakSsmlAsync(ssml(text),r=>{syn.close();r.audioData&&r.audioData.byteLength?ok(r.audioData):no(new Error(r.errorDetails))},e=>{syn.close();no(e)}));
     const buf=await a.decodeAudioData(data.slice(0));
     await new Promise(ok=>{const s=a.createBufferSource();s.buffer=buf;s.connect(a.destination);s.onended=ok;s.start()});
-    return true;
+    voice='ms';return true;
   }catch(e){return phoneVoice(text)}
 }
 
@@ -59,7 +61,7 @@ async function recStart(){
   if(me!==turn){close();return}
   node.onaudioprocess=e=>chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
   src.connect(node);node.connect(a.destination);
-  timer=setTimeout(recStop,BANK[S.i].type==='answer'?14000:10000);
+  timer=setTimeout(recStop,S.view!=='check'&&BANK[S.i].type==='answer'?14000:10000);
   mic={close,chunks,rate:a.sampleRate};busy=false;draw();
 }
 function to16k(chunks,rate){
@@ -71,7 +73,7 @@ function to16k(chunks,rate){
 }
 async function recStop(){
   if(!mic)return;
-  const {close,chunks,rate}=mic,me=turn,item=BANK[S.i];
+  const {close,chunks,rate}=mic,me=turn,item=S.view==='check'?CHECK:BANK[S.i];
   close();mic=null;busy=true;draw();
   let r;
   try{await loadSdk();r=await assess(to16k(chunks,rate),item.type==='read'?item.text:'')}
@@ -79,6 +81,7 @@ async function recStop(){
   if(me!==turn)return;
   busy=false;
   if(r.err){failed=true;note=r.err;draw();return}
+  if(S.view==='check'){checked=r;draw();return}
   let ok;
   if(item.type==='read')ok=r.total>=70;
   else ok=item.keys.test(r.text)&&r.text.trim().split(/\s+/).length>=item.need;
@@ -139,8 +142,18 @@ function report(){
 
 const setup=()=>`<h1>말하기 채점 설정</h1><p>부모님이 한 번만 넣으면 돼요. 키는 이 기기에만 저장돼요.</p><label class="sub" for="azkey">Azure 음성 서비스 키</label><input id="azkey" type="password" autocomplete="off" autocapitalize="off" value="${esc(az.key)}"><label class="sub" for="azregion">지역</label><input id="azregion" autocomplete="off" autocapitalize="off" value="${esc(az.region)}"><button class="main" data-act="azsave">저장</button><button data-act="azclose">돌아가기</button>`;
 
+function checkView(){
+  const btn=mic?'<button class="rec" data-act="stop">■ 다 말했어요</button>':busy?'<button class="rec" disabled>잠깐만요…</button>':'<button class="rec" data-act="rec">🎤 누르고 말하기</button>';
+  const heard=voice==='ms'?'<div class="card soft">✓ 마이크로소프트 목소리로 나왔어요.</div>':voice==='phone'?'<div class="card warn">폰 기본 목소리로 나왔어요. 키나 인터넷을 확인해 주세요.</div>':'';
+  return `<div class="sub teal">시험해 보기</div><h1>소리와 채점이<br>되는지 확인해요</h1><p>진단 결과에는 들어가지 않아요.</p>
+    <button data-act="checkplay" ${playing?'disabled':''}>${playing?'듣는 중…':'▶ 소리 듣기'}</button>${heard}
+    <h2>이 문장을 읽어 주세요</h2><div class="card q" lang="en">${CHECK.text}</div>${btn}
+    ${note?`<div class="card warn">${esc(note)}</div>`:''}${checked?`<div class="card soft">✓ 채점이 돼요. <b>${checked.score??checked.total}점</b><br>들린 말: ${esc(checked.text)}</div>`:''}
+    <div class="grow"></div><button class="main" data-act="checkclose">처음 화면으로</button><button class="link" data-act="azopen">채점 키 바꾸기</button>`;
+}
 function view(){
   if(S.view==='setup')return setup();
+  if(S.view==='check')return checkView();
   if(S.view==='start')return `<div class="sub teal">시작하기 전에</div><h1>지금 실력을<br>솔직하게 알려 주세요</h1>
     <p>높은 점수를 받으려는 시험이 아니에요. 어디에 보여 줄 것도 아니고요. 지금 수준을 정확히 알아야 나한테 맞는 강의를 만들 수 있어요.</p>
     <div class="card soft">정확히 모르면 찍지 말고<br><span class="teal">“잘 모르겠어요”</span>를 눌러 주세요.</div>
@@ -149,6 +162,7 @@ function view(){
     ${az.key?'<div class="sub teal">✓ 말하기 채점 키가 저장돼 있어요</div>':'<div class="card"><label for="azkey"><b>말하기 채점 키</b> <span class="sub">(부모님이 한 번만)</span></label><input id="azkey" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Azure 키 붙여 넣기"><div class="sub">시작 버튼을 누르면 이 기기에 저장돼요.</div></div>'}
     <div class="grow"></div>
     <button class="main" data-act="go">${S.i?'이어서 풀기':'진단 시작하기'}</button>
+    <button data-act="check">소리·채점 시험해 보기</button>
     <button class="link" data-act="azopen">${az.key?'채점 키 바꾸기':'지역 바꾸기'} (부모님용)</button>`;
   if(S.view==='pause')return `<h1>1일차 끝!<br>수고했어요.</h1><p>단어와 문법을 마쳤어요. 남은 건 듣기와 말하기예요. 소리를 들을 수 있는 조용한 곳에서 해 주세요.</p>${az.key?'':'<div class="card warn">말하기 채점 키가 아직 없어요. 부모님께 설정을 부탁해 주세요.</div><button data-act="azopen">채점 설정 열기</button>'}<div class="grow"></div><button class="main" data-act="go">지금 이어서 하기</button><button data-act="home">내일 할게요</button>`;
   if(S.view==='result'){
@@ -177,16 +191,19 @@ app.addEventListener('click',async e=>{
   if(b.dataset.pick!==undefined){const k=+b.dataset.pick;return next({ok:k===0,pick:q.o[k]})}
   const act=b.dataset.act;
   const typed=document.getElementById('azkey')?.value.trim();
-  if((act==='go'||act==='azopen')&&S.view==='start'&&typed){az.key=typed;saveKey()}
+  if((act==='go'||act==='azopen'||act==='check')&&S.view==='start'&&typed){az.key=typed;saveKey()}
   if(act==='go'){S.view='test';audioCtx()}
   else if(act==='home'){reset();S.view='start'}
+  else if(act==='check'){reset();checked=null;voice='';S.view='check';audioCtx()}
+  else if(act==='checkclose'){reset();playing=false;S.view='start'}
+  else if(act==='checkplay'){playing=true;voice='';draw();await play('Nice to meet you.');playing=false;if(S.view!=='check')return}
   else if(act==='idk')return next({ok:false,idk:true});
   else if(act==='skip')return next({ok:false,skipped:true});
   else if(act==='play'){
     const me=S.i;playing=true;draw();await play(q.say);
     if(me!==S.i)return;playing=false;S.plays++;save();
   }
-  else if(act==='rec')return recStart();
+  else if(act==='rec'){checked=null;return recStart()}
   else if(act==='stop')return recStop();
   else if(act==='azopen'){reset();S.back=S.view;S.view='setup'}
   else if(act==='azclose')S.view=S.back||'start';

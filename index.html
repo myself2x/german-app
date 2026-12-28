@@ -238,6 +238,7 @@ app.addEventListener('click',e=>{
   if(d.act==='resume'){S.d.pause=false;draw(true);return}
   if(d.act==='reveal'){S.d.show=true;draw(false);return}
   if(d.act==='repshow'){S.repOpen=+d.i;draw(false);return}
+  if(d.act==='editname')return;
   if(d.act==='first'){S.fromFirst=!S.fromFirst;draw(false);return}
   if(d.act==='retake'){S.fromFirst=false;S.d=newTest();S.view='diag';draw(true);return}
   if(d.act==='skip'){S.skip=true;draw(true);return}

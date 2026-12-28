@@ -1,4 +1,4 @@
-const KEY='en-diag-v1',AZ='en-azure';
+const KEY='en-diag-v2',AZ='en-azure';
 const NAMES={vocab:'단어',grammar:'문법',listen:'듣기',speak:'말하기'};
 const LV=['중1 기초부터','중1','중2','중3','중3 이상'];
 const fresh=()=>({i:0,ans:[],view:'start',plays:0});
@@ -61,7 +61,7 @@ async function recStart(){
   if(me!==turn){close();return}
   node.onaudioprocess=e=>chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
   src.connect(node);node.connect(a.destination);
-  timer=setTimeout(recStop,S.view!=='check'&&BANK[S.i].type==='answer'?14000:10000);
+  timer=setTimeout(recStop,S.view!=='check'&&BANK[S.i].type==='answer'?25000:10000);
   mic={close,chunks,rate:a.sampleRate};busy=false;draw();
 }
 function to16k(chunks,rate){
@@ -87,6 +87,9 @@ async function recStop(){
   else ok=item.keys.test(r.text)&&r.text.trim().split(/\s+/).length>=item.need;
   next({ok,score:r.total,text:r.text,weak:r.weak,sounds:r.sounds});
 }
+const weakness=words=>({
+  weak:words.filter(w=>{const p=w.PronunciationAssessment;return p.ErrorType&&p.ErrorType!=='None'||p.AccuracyScore<70}).map(w=>w.Word),
+  sounds:words.flatMap(w=>w.Phonemes||[]).filter(p=>p.PronunciationAssessment.AccuracyScore<60).map(p=>p.Phoneme)});
 function assess(pcm,text){
   const K=window.SpeechSDK,cfg=K.SpeechConfig.fromSubscription(az.key,az.region);
   cfg.speechRecognitionLanguage='en-US';
@@ -97,15 +100,25 @@ function assess(pcm,text){
   pa.phonemeAlphabet='IPA';pa.applyTo(rec);
   return new Promise((ok,no)=>{
     const timer=setTimeout(()=>{rec.close();no(new Error('timeout'))},25000);
+    if(!text){
+      const said=[],scores=[],words=[];
+      const done=()=>{clearTimeout(timer);rec.stopContinuousRecognitionAsync(()=>rec.close(),()=>rec.close());
+        if(!said.length)return ok({err:'소리가 잘 안 들렸어요. 조금 더 크게 다시 말해 주세요.'});
+        const n=scores.reduce((t,x)=>t+x[1],0);
+        ok({text:said.join(' '),total:Math.round(scores.reduce((t,x)=>t+x[0]*x[1],0)/n),...weakness(words)})};
+      rec.recognized=(s,e)=>{if(e.result.reason!==K.ResultReason.RecognizedSpeech||!e.result.text)return;
+        const j=JSON.parse(e.result.properties.getProperty(K.PropertyId.SpeechServiceResponse_JsonResult)).NBest[0];
+        said.push(e.result.text);scores.push([j.PronunciationAssessment.PronScore,(j.Words||[]).length||1]);words.push(...(j.Words||[]))};
+      rec.canceled=(s,e)=>{if(e.reason===K.CancellationReason.Error){clearTimeout(timer);rec.close();no(new Error(e.errorDetails))}else done()};
+      rec.startContinuousRecognitionAsync(()=>{},e=>{clearTimeout(timer);rec.close();no(e)});
+      return;
+    }
     rec.recognizeOnceAsync(res=>{
       clearTimeout(timer);rec.close();
       if(res.reason===K.ResultReason.Canceled)return no(new Error(res.errorDetails));
       if(res.reason!==K.ResultReason.RecognizedSpeech)return ok({err:'소리가 잘 안 들렸어요. 조금 더 크게 다시 말해 주세요.'});
       const j=JSON.parse(res.properties.getProperty(K.PropertyId.SpeechServiceResponse_JsonResult)).NBest[0];
-      const words=j.Words||[];
-      ok({text:res.text,total:Math.round(j.PronunciationAssessment.PronScore),
-        weak:words.filter(w=>{const p=w.PronunciationAssessment;return p.ErrorType&&p.ErrorType!=='None'||p.AccuracyScore<70}).map(w=>w.Word),
-        sounds:words.flatMap(w=>w.Phonemes||[]).filter(p=>p.PronunciationAssessment.AccuracyScore<60).map(p=>p.Phoneme)});
+      ok({text:res.text,total:Math.round(j.PronunciationAssessment.PronScore),...weakness(j.Words||[])});
     },e=>{clearTimeout(timer);rec.close();no(e)});
   });
 }
@@ -181,7 +194,7 @@ function view(){
   if(q.a==='listen')return head+`<h2>${esc(q.q)}</h2>${listenBtn(2)}`+opts()+idk;
   if(!az.key)return head+`<div class="card warn">말하기 채점에는 키가 필요해요. 부모님께 설정을 부탁해 주세요.</div><button class="main" data-act="azopen">채점 설정 열기</button><div class="grow"></div><button data-act="skip">마이크 문제로 건너뛰기</button>`;
   const btn=mic?'<button class="rec" data-act="stop">■ 다 말했어요</button>':busy?'<button class="rec" disabled>잠깐만요…</button>':'<button class="rec" data-act="rec">🎤 누르고 말하기</button>';
-  return head+(q.type==='read'?`<h2>소리 내어 읽어 주세요</h2><div class="card q" lang="en">${esc(q.text)}</div>`:`<h2>질문을 듣고 영어로 대답해 주세요</h2><p>질문은 글자로 보여 주지 않아요.</p>${listenBtn()}`)+btn+(note?`<div class="card warn">${note}</div>`:'')+(failed?'<button data-act="skip">마이크 문제로 건너뛰기</button>':'')+idk;
+  return head+(q.type==='read'?`<h2>소리 내어 읽어 주세요</h2><div class="card q" lang="en">${esc(q.text)}</div>`:`<h2>듣고 영어로 대답해 주세요</h2><p>말은 글자로 보여 주지 않아요. 생각나는 대로 두세 문장도 좋아요.</p>${listenBtn(2)}`)+btn+(note?`<div class="card warn">${note}</div>`:'')+(failed?'<button data-act="skip">마이크 문제로 건너뛰기</button>':'')+idk;
 }
 function draw(){app.innerHTML=view()}
 

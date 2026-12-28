@@ -3,27 +3,29 @@ const QAREA=['듣기','읽기','쓰기','말하기'];
 let Q=null;
 const bare=w=>w.replace(/^(der|die|das) /,'');
 function quizItems(){
-  const base=LESSONS.slice(S.n-(L().quiz==='check'?9:8)).slice(0,8),check=L().quiz==='check';
+  // midterm: lessons 1-10, taken once before lesson 11
+  const mid=S.midOn,base=mid?LESSONS.slice(0,10):LESSONS.slice(S.n-(L().quiz==='check'?9:8)).slice(0,8),check=mid||L().quiz==='check',N=base.length;
   // review asks the lesson sentences, the check asks the word examples
   const pair=(l,i)=>check?[l.words[i%3][3],l.words[i%3][4]]:[fill(l.de),fill(l.ko)];
-  const choose=(k,a)=>{const [de,ko]=pair(base[k],k),others=[1,3].map(d=>pair(base[(k+d)%8],(k+d)%8)[1]),opts=[ko,...others];return {a,de,opts:[...opts.slice(k%3),...opts.slice(0,k%3)],ok:ko}};
+  const choose=(k,a)=>{const [de,ko]=pair(base[k],k),others=[1,3].map(d=>pair(base[(k+d)%N],(k+d)%N)[1]),opts=[ko,...others];return {a,de,opts:[...opts.slice(k%3),...opts.slice(0,k%3)],ok:ko}};
   const write=k=>({a:2,de:check?bare(base[k].words[0][0]):fill(base[k].de)});
-  return [0,2,4,6].map(k=>choose(k,0)).concat([1,3,5,7].map(k=>choose(k,1)),[0,3,5,6].map(write),[1,4].map(k=>({a:3,de:pair(base[k],k)[0]})));
+  const half=r=>[...base.keys()].filter(k=>k%2===r);
+  return half(0).map(k=>choose(k,0)).concat(half(1).map(k=>choose(k,1)),[0,3,5,6].map(write),[1,4].map(k=>({a:3,de:pair(base[k],k)[0]})));
 }
-function quizStart(){speakReset();Q={n:S.n,items:quizItems(),i:0,right:[0,0,0,0],total:[0,0,0,0],typed:''}}
+function quizStart(){speakReset();Q={n:S.n,mid:!!S.midOn,items:quizItems(),i:0,right:[0,0,0,0],total:[0,0,0,0],typed:''}}
 const refText=()=>S.view==='quiz'&&Q&&Q.items[Q.i]?Q.items[Q.i].de:fill(L().de);
 function quizAnswer(ok){
   const x=Q.items[Q.i];Q.total[x.a]++;if(ok)Q.right[x.a]++;
   Q.i++;Q.typed='';speakReset();setup=false;
 }
 function quizView(){
-  if(!Q||Q.n!==S.n)quizStart();
-  const top=`<button class="link" data-go="home">← 처음으로</button><h1>${S.n+1}강 · ${L().t}</h1>`,x=Q.items[Q.i];
+  if(!Q||Q.n!==S.n||Q.mid!==!!S.midOn)quizStart();
+  const top=`<button class="link" data-go="home">← 처음으로</button><h1>${Q.mid?'중간 평가 · 1~10강':`${S.n+1}강 · ${L().t}`}</h1>${Q.mid&&Q.i===0?'<div class="card warm">11강으로 가기 전에 1~10강을 확인해요. 영역마다 70% 이상이면 통과예요.</div>':''}`,x=Q.items[Q.i];
   if(!x){
     const pc=Q.total.map((n,k)=>n?Math.round(Q.right[k]/n*100):null);
-    const pass=L().quiz==='review'||pc.every(p=>p===null||p>=70);
+    const pass=(!Q.mid&&L().quiz==='review')||pc.every(p=>p===null||p>=70);
     return `${top}<div class="card">${QAREA.map((a,k)=>`<div style="display:flex;justify-content:space-between"><b>${a}</b><span class="${pc[k]!==null&&pc[k]<70?'bad':''}">${pc[k]===null?'채점 안 함':pc[k]+'%'}</span></div>`).join('')}</div>
-<div class="card warm"><b>${pass?(L().quiz==='check'?'통과했어요!':'복습 끝!'):'70% 아래인 영역을 다시 익히고 도전해요.'}</b></div>${pass?'<button class="go" data-act="finish">끝내기</button>':'<button class="go" data-act="qretry">다시 점검하기</button>'}`;
+<div class="card warm"><b>${pass?(Q.mid||L().quiz==='check'?'통과했어요!':'복습 끝!'):'70% 아래인 영역을 다시 익히고 도전해요.'}</b></div>${pass?`<button class="go" data-act="${Q.mid?'midfinish':'finish'}">${Q.mid?'11강 열기':'끝내기'}</button>`:'<button class="go" data-act="qretry">다시 점검하기</button>'}`;
   }
   let body;
   if(x.a<2)body=(x.a===0?`<div class="sub">듣고 뜻을 고르세요.</div>${both(x.de)}`:`<div class="de" lang="de">${esc(x.de)}</div>`)+x.opts.map((o,k)=>`<button data-act="qopt" data-k="${k}">${esc(o)}</button>`).join('');
@@ -37,6 +39,7 @@ function quizClick(d){
   else if(d.act==='qspeak')quizAnswer(score.total>=70);
   else if(d.act==='qskip'){Q.i++;speakReset();setup=false}
   else if(d.act==='qretry')quizStart();
+  else if(d.act==='midfinish'){S.midPass=true;S.midOn=false;Q=null;studied(10);S.view='home'}
   else return false;
   hush();draw(true);return true;
 }

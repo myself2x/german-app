@@ -5,6 +5,7 @@ const fresh=()=>({i:0,ans:[],view:'start',plays:0});
 let S=fresh(),az={key:'',region:'koreacentral'};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 try{Object.assign(az,JSON.parse(localStorage.getItem(AZ)||localStorage.getItem('de-azure'))||{})}catch(e){}
+const saveKey=()=>{try{localStorage.setItem(AZ,JSON.stringify(az))}catch(e){}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const app=document.getElementById('app');
@@ -144,9 +145,11 @@ function view(){
     <p>높은 점수를 받으려는 시험이 아니에요. 어디에 보여 줄 것도 아니고요. 지금 수준을 정확히 알아야 나한테 맞는 강의를 만들 수 있어요.</p>
     <div class="card soft">정확히 모르면 찍지 말고<br><span class="teal">“잘 모르겠어요”</span>를 눌러 주세요.</div>
     <div class="card"><div class="row"><b>1일차 · 약 30분</b><span class="sub">단어 25 · 문법 25</span></div><div class="row"><b>2일차 · 약 30분</b><span class="sub">듣기 25 · 말하기 15</span></div></div>
-    <div class="sub">원하면 하루에 이어서 끝낼 수도 있어요.</div><div class="grow"></div>
+    <div class="sub">원하면 하루에 이어서 끝낼 수도 있어요.</div>
+    ${az.key?'<div class="sub teal">✓ 말하기 채점 키가 저장돼 있어요</div>':'<div class="card"><label for="azkey"><b>말하기 채점 키</b> <span class="sub">(부모님이 한 번만)</span></label><input id="azkey" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Azure 키 붙여 넣기"><div class="sub">시작 버튼을 누르면 이 기기에 저장돼요.</div></div>'}
+    <div class="grow"></div>
     <button class="main" data-act="go">${S.i?'이어서 풀기':'진단 시작하기'}</button>
-    <button class="link" data-act="azopen">말하기 채점 설정 (부모님용)${az.key?' · 저장됨':''}</button>`;
+    <button class="link" data-act="azopen">${az.key?'채점 키 바꾸기':'지역 바꾸기'} (부모님용)</button>`;
   if(S.view==='pause')return `<h1>1일차 끝!<br>수고했어요.</h1><p>단어와 문법을 마쳤어요. 남은 건 듣기와 말하기예요. 소리를 들을 수 있는 조용한 곳에서 해 주세요.</p>${az.key?'':'<div class="card warn">말하기 채점 키가 아직 없어요. 부모님께 설정을 부탁해 주세요.</div><button data-act="azopen">채점 설정 열기</button>'}<div class="grow"></div><button class="main" data-act="go">지금 이어서 하기</button><button data-act="home">내일 할게요</button>`;
   if(S.view==='result'){
     const st=stats(),low=st.filter(s=>s.n&&s.level<2).map(s=>NAMES[s.a]);
@@ -173,6 +176,8 @@ app.addEventListener('click',async e=>{
   const q=BANK[S.i];
   if(b.dataset.pick!==undefined){const k=+b.dataset.pick;return next({ok:k===0,pick:q.o[k]})}
   const act=b.dataset.act;
+  const typed=document.getElementById('azkey')?.value.trim();
+  if((act==='go'||act==='azopen')&&S.view==='start'&&typed){az.key=typed;saveKey()}
   if(act==='go'){S.view='test';audioCtx()}
   else if(act==='home'){reset();S.view='start'}
   else if(act==='idk')return next({ok:false,idk:true});
@@ -185,7 +190,7 @@ app.addEventListener('click',async e=>{
   else if(act==='stop')return recStop();
   else if(act==='azopen'){reset();S.back=S.view;S.view='setup'}
   else if(act==='azclose')S.view=S.back||'start';
-  else if(act==='azsave'){az={key:document.getElementById('azkey').value.trim(),region:document.getElementById('azregion').value.trim().toLowerCase()||'koreacentral'};try{localStorage.setItem(AZ,JSON.stringify(az))}catch(e){}S.view=S.back||'start'}
+  else if(act==='azsave'){az={key:document.getElementById('azkey').value.trim(),region:document.getElementById('azregion').value.trim().toLowerCase()||'koreacentral'};saveKey();S.view=S.back||'start'}
   else if(act==='copy'){
     try{await navigator.clipboard.writeText(report());note='복사했어요. 카카오톡 등에 붙여 넣어 보내 주세요.'}
     catch(e){note='복사가 안 되면 아래 글을 길게 눌러 복사해 주세요.'}

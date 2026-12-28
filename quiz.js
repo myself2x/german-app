@@ -3,8 +3,8 @@ const QAREA=['듣기','읽기','쓰기','말하기'];
 let Q=null;
 const bare=w=>w.replace(/^(der|die|das) /,'');
 function quizItems(){
-  // midterm: lessons 1-10, taken once before lesson 11
-  const mid=S.midOn,base=mid?LESSONS.slice(0,10):LESSONS.slice(S.n-(L().quiz==='check'?9:8)).slice(0,8),check=mid||L().quiz==='check',N=base.length;
+  if(S.midOn)return midItems();
+  const base=LESSONS.slice(S.n-(L().quiz==='check'?9:8)).slice(0,8),check=L().quiz==='check',N=base.length;
   // review asks the lesson sentences, the check asks the word examples
   const pair=(l,i)=>check?[l.words[i%3][3],l.words[i%3][4]]:[fill(l.de),fill(l.ko)];
   const choose=(k,a)=>{const [de,ko]=pair(base[k],k),others=[1,3].map(d=>pair(base[(k+d)%N],(k+d)%N)[1]),opts=[ko,...others];return {a,de,opts:[...opts.slice(k%3),...opts.slice(0,k%3)],ok:ko}};
@@ -28,9 +28,9 @@ function quizView(){
 <div class="card warm"><b>${pass?(Q.mid||L().quiz==='check'?'통과했어요!':'복습 끝!'):'70% 아래인 영역을 다시 익히고 도전해요.'}</b></div>${pass?`<button class="go" data-act="${Q.mid?'midfinish':'finish'}">${Q.mid?'11강 열기':'끝내기'}</button>`:'<button class="go" data-act="qretry">다시 점검하기</button>'}`;
   }
   let body;
-  if(x.a<2)body=(x.a===0?`<div class="sub">듣고 뜻을 고르세요.</div>${both(x.de)}`:`<div class="de" lang="de">${esc(x.de)}</div>`)+x.opts.map((o,k)=>`<button data-act="qopt" data-k="${k}">${esc(o)}</button>`).join('');
-  else if(x.a===2)body=`<div class="sub">듣고 써 보세요.</div>${both(x.de)}<input id="typed" value="${esc(Q.typed)}" lang="de" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="답"><div class="keys">${['ä','ö','ü','ß'].map(k=>`<button data-key="${k}">${k}</button>`).join('')}</div><button class="on" data-act="qwrite">답 내기</button>`;
-  else body=`<div class="sub">소리 내어 읽어 보세요.</div><div class="de" lang="de">${esc(x.de)}</div>${scoreCard()}${score?'<button class="go" data-act="qspeak">다음</button>':'<button class="link" data-act="qskip">말하기 채점 없이 넘어가기</button>'}`;
+  if(x.a<2)body=(x.a===0?`<div class="sub">${x.q?esc(x.q):'듣고 뜻을 고르세요.'}</div>${both(x.de)}`:`<div class="de" lang="de">${esc(x.de)}</div>${x.q?`<b>${esc(x.q)}</b>`:''}`)+x.opts.map((o,k)=>`<button data-act="qopt" data-k="${k}">${esc(o)}</button>`).join('');
+  else if(x.a===2)body=`${x.make?`<div class="sub">독일어로 써 보세요.</div><b>${esc(x.q)}</b>`:`<div class="sub">듣고 써 보세요.</div>${both(x.de)}`}<input id="typed" value="${esc(Q.typed)}" lang="de" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="답"><div class="keys">${['ä','ö','ü','ß'].map(k=>`<button data-key="${k}">${k}</button>`).join('')}</div><button class="on" data-act="qwrite">답 내기</button>`;
+  else body=`${x.make?`<div class="sub">독일어로 말해 보세요.</div><b>${esc(x.q)}</b>${score?`<div class="de" lang="de">${esc(x.de)}</div>`:''}`:`<div class="sub">소리 내어 읽어 보세요.</div><div class="de" lang="de">${esc(x.de)}</div>`}${scoreCard()}${score?'<button class="go" data-act="qspeak">다음</button>':'<button class="link" data-act="qskip">말하기 채점 없이 넘어가기</button>'}`;
   return `${top}<div class="sub">${QAREA[x.a]} · ${Q.i+1} / ${Q.items.length}</div><div class="card">${body}</div>`;
 }
 function quizClick(d){
@@ -38,7 +38,7 @@ function quizClick(d){
   else if(d.act==='qwrite'){if(!Q.typed.trim())return true;quizAnswer(clean(Q.typed).toLowerCase()===clean(Q.items[Q.i].de).toLowerCase())}
   else if(d.act==='qspeak')quizAnswer(score.total>=70);
   else if(d.act==='qskip'){Q.i++;speakReset();setup=false}
-  else if(d.act==='qretry')quizStart();
+  else if(d.act==='qretry'){if(Q.mid)S.midTry=(S.midTry||0)+1;quizStart()}
   else if(d.act==='midfinish'){S.midPass=true;S.midOn=false;Q=null;studied(10);S.view='home'}
   else return false;
   hush();draw(true);return true;

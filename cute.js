@@ -10,7 +10,8 @@ function cheer(){
 function scenery(){
   if(S.view!=='home')return;
   const age=myAge(),from=S.midPass?10:0,next=S.done.filter(k=>k>=from&&k<from+10).length;
-  const until=S.done.includes(19)?'생일 시험을 모두 통과했어요':next>=(from?9:10)?'생일 시험을 보면 한 살 더!':`생일 시험까지 ${(from?9:10)-next}강`;
+  const n=examsPassed(),grow=ageAfter(n+1)>ageAfter(n),exam=grow?'생일 시험':'점검 시험';
+  const until=S.done.includes(19)?'지금 있는 시험을 모두 통과했어요':next>=(from?9:10)?(grow?'생일 시험을 보면 한 살 더!':'이번 시험은 실력 점검이에요'):`${exam}까지 ${(from?9:10)-next}강`;
   app.querySelector('.top').remove();
   [...app.querySelectorAll('.card')].find(c=>c.textContent.includes('끝낸 강의'))?.remove();
   app.insertAdjacentHTML('afterbegin',`<div class="scene"><i class="sun"></i><i class="cloud"></i><i class="hill"></i><i class="hill2"></i><div class="kid">${CHARS[stageOf(age)]}</div>

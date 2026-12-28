@@ -125,8 +125,12 @@ function diff(a,b){
 }
 const clean=s=>s.replace(/[!.,?]/g,'').replace(/\s+/g,' ').trim();
 
-// German age: where the test placed you, plus one year for every ten finished lessons
-const myAge=()=>Math.min(13,(S.d&&S.d.done?age():1)+(S.midPass?1:0)+(S.done.includes(19)?1:0));
+// German age: starts where the test placed you and reaches 13 at the 15th birthday exam.
+// Starting from 1 that is 12 birthdays; the other 3 exams are check-ups only.
+const EXAMS=15;
+const examsPassed=()=>(S.midPass?1:0)+(S.done.includes(19)?1:0);
+const ageAfter=n=>{const s=S.d&&S.d.done?Math.min(13,age()):1;return s+Math.round(n*(13-s)/EXAMS)};
+const myAge=()=>ageAfter(examsPassed());
 const stageOf=a=>STAGES.findIndex(([x,y])=>a>=x&&a<=y);
 // lesson to start from, chosen by the placement test (listening, reading, writing)
 const level=()=>Math.floor((S.d.passed[0]+S.d.passed[1]+S.d.passed[2])/3);
@@ -162,7 +166,7 @@ lessons:()=>`<button class="link" data-go="home">← 처음으로</button><h1>�
 map:()=>{const a=myAge(),now=stageOf(a);return `<button class="link" data-go="home">← 처음으로</button><h1>성장 지도 · 지금 ${a}살</h1>
 <div class="card sub">B1 · 고등학교 (19살 졸업)<br>A2 · 중학교 (16살 졸업)</div>
 <b>A1 · 자라는 내 모습 (13살 졸업)</b><div class="map">${STAGES.map(([x,y,n,t],i)=>`<div class="${i===now?'now':i>now?'later':''}">${CHARS[i]}<b>${n}</b><br>${i===now?'지금 나':t}</div>`).join('')}<div style="display:flex;align-items:center;justify-content:center">A1<br>졸업장</div></div>
-<div class="card">지금 열린 강의 ${LESSONS.length}개 중 ${S.done.length}개를 끝냈어요.<div class="sub">진단 결과가 시작 나이가 되고, 생일 시험을 통과할 때마다 한 살 자라요.</div></div>`},
+<div class="card">지금 열린 강의 ${LESSONS.length}개 중 ${S.done.length}개를 끝냈어요.<div class="sub">진단 결과가 시작 나이가 돼요. 생일 시험 15번을 모두 통과하면 13살, A1 졸업이에요.</div></div>`},
 
 listen:()=>{const l=L();return head('listen')+`<div class="card"><div style="font-size:36px;text-align:center">${l.pic}</div><div style="text-align:center;font-weight:700">${esc(fill(l.ko))}</div>${both(fill(l.de))}</div>
 <div class="card"><div class="sub">먼저 귀로만 들어 보세요.</div>${S.seen?`<div class="de" lang="de">${esc(fill(l.de))}</div><div class="sub">${esc(fill(l.pr))}</div>`:'<button data-act="seen">글자 보기</button>'}</div>${go('read','다음: 읽기')}`},

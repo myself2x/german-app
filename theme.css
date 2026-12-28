@@ -21,8 +21,8 @@ input{border-radius:18px;border-color:var(--edge);background:#fff}
 .sun{width:44px;height:44px;background:#ffd84d;top:14px;right:18px;box-shadow:0 0 0 10px #ffe98a80}
 .cloud{width:70px;height:22px;background:#fff;border-radius:20px!important;top:32px;left:40%}
 .cloud:after{content:"";position:absolute;width:32px;height:32px;border-radius:50%;background:#fff;left:16px;top:-14px}
-.hill{width:340px;height:160px;background:#8fd9a8;left:-90px;bottom:-100px}
-.hill2{width:360px;height:150px;background:#6fcb91;right:-120px;bottom:-102px}
+.hill{width:max(340px,70%);height:160px;background:#8fd9a8;left:-90px;bottom:-100px}
+.hill2{width:max(360px,70%);height:150px;background:#6fcb91;right:-120px;bottom:-102px}
 .kid{position:absolute;left:24px;bottom:18px;width:96px;animation:bob 2.4s ease-in-out infinite}
 .kid svg{width:96px;height:142px;display:block}
 .bubble{position:absolute;left:132px;right:14px;bottom:44px;background:#fff;border-radius:20px;padding:10px 14px;box-shadow:0 4px 0 #c9c4f0}
@@ -38,3 +38,11 @@ input{border-radius:18px;border-color:var(--edge);background:#fff}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(260deg);opacity:0}}
 @keyframes cheer{0%{scale:.4;opacity:0}20%{scale:1.1;opacity:1}30%,80%{scale:1;opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.kid,.pop-dot,.cheer{animation:none}.pop-dot{display:none}.cheer{display:none}}
+/* tablet and PC */
+@media (min-width:700px){
+  main{max-width:560px}
+  .card:has(>button[data-lesson]):not(.warm){display:grid;grid-template-columns:1fr 1fr}
+  #pop{max-width:540px}
+}
+/* phone held sideways */
+@media (orientation:landscape) and (max-height:500px){main{max-width:640px}}

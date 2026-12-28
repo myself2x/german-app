@@ -214,7 +214,12 @@ function ensure(){if(!S.d||!S.d.raw)S.d=newTest();if(!Array.isArray(S.done))S.do
 function draw(top){ensure();if(!V[S.view])S.view='home';const inLesson=['listen','read','speak','write','use','exam','quiz'].includes(S.view);
   S.midOn=inLesson&&S.n>=10&&!S.midPass;if(S.midOn)S.view='quiz';
   if(S.view==='listen'&&L().quiz)S.view='quiz';if(S.view==='quiz'&&!L().quiz&&!S.midOn)S.view='home';closeWord();app.innerHTML=V[S.view]();if(!['diag','result','quiz','review','report','mock','ins'].includes(S.view))markWords(app);save();fit();if(top)scrollTo(0,0)}
-function fit(){app.style.zoom=1;const need=app.offsetHeight;if(need>innerHeight)app.style.zoom=Math.max(0.8,innerHeight/need)}
+// bigger screens (tablet, PC) get the same layout scaled up; short screens shrink it a little
+function fit(){app.style.zoom=1;
+  const big=Math.max(1,Math.min(1.6,innerWidth/560,innerHeight/620)),need=app.offsetHeight;
+  // long pages scroll on big screens instead of becoming tiny
+  app.style.zoom=big>1?Math.max(1,Math.min(big,innerHeight/need)):Math.max(0.8,Math.min(1,innerHeight/need));
+}
 addEventListener('resize',()=>{if(!/INPUT/.test(document.activeElement.tagName))fit()});
 function fresh(){G=null;Q=null;speakReset();setup=false;S.seen=false;S.why=false;S.pick='';S.typed='';S.result=null;S.apply='';S.exam=''}
 app.addEventListener('input',e=>{if(e.target.id==='name'){S.name=e.target.value;save()}if(e.target.id==='qtext'){S.d.text=e.target.value;save()}if(e.target.id==='typed'&&S.view==='quiz'){Q.typed=e.target.value;return}if(e.target.id==='typed'){S.typed=e.target.value;save()}});

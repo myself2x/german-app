@@ -79,6 +79,8 @@ body.talk .mia .mouth{animation:talk .28s ease-in-out infinite alternate}
 <script src="midterm.js"></script>
 <script src="quiz.js"></script>
 <script src="feedback.js"></script>
+<script src="insbook.js"></script>
+<script src="mocksets.js"></script>
 <script src="mock.js"></script>
 <script src="dict.js"></script>
 <script src="game.js"></script>
@@ -152,6 +154,7 @@ const V={
 review:reviewView,
 report:reportView,
 mock:mockView,
+ins:insView,
 quiz:quizView,
 diag:diagView,
 result:()=>S.d.done?resultView():diagView(),
@@ -159,8 +162,9 @@ home:()=>{const ready=S.d.done||S.skip,k=nextLesson(),started=S.d.a||S.d.l||S.d.
 <div class="card"><label for="name" class="sub">독일어로 부를 내 이름 (영어 글자)</label><input id="name" value="${esc(S.name)}" placeholder="Min" autocomplete="off" maxlength="20"></div>
 ${S.d.done?`<div class="card" style="flex-direction:row;align-items:center"><div style="width:60px">${CHARS[stageOf(myAge())].replace('<svg ','<svg style="width:60px;height:90px" ')}</div><div style="flex:1"><b style="font-size:20px">독일어 ${myAge()}살</b><div class="sub">끝낸 강의 ${S.done.length} / ${LESSONS.length}</div></div><button data-go="map">성장 지도</button></div>`:''}
 ${ready?todayCard():''}
-${ready?`<button class="go" data-lesson="${k}">${k>=10&&!S.midPass?'🎂 생일 시험 (1~10강)':S.done.length===LESSONS.length?'1강부터 복습':(k+1)+'강 시작 · '+LESSONS[k].t}</button><button data-go="lessons">📚 강의 목록</button>${(S.reports||[]).length?'<button data-go="report">📋 지난 시험 피드백</button>':''}`:'<div class="card warm">먼저 진단 평가로 지금 실력을 확인해요.<br>이틀로 나눠서, 원하면 한 번에 해요. 어려우면 일찍 끝나요.</div>'+go('diag',started?'진단 평가 이어서 하기':'진단 평가 시작')}
+${ready?`<button class="go" data-lesson="${k}">${k>=10&&!S.midPass?'🎂 생일 시험 (1~10강)':S.done.length===LESSONS.length?'1강부터 복습':(k+1)+'강 시작 · '+LESSONS[k].t}</button><button data-go="lessons">📚 강의 목록</button>${(S.reports||[]).length?'<button data-go="report">📋 시험 기록</button>':''}`:'<div class="card warm">먼저 진단 평가로 지금 실력을 확인해요.<br>이틀로 나눠서, 원하면 한 번에 해요. 어려우면 일찍 끝나요.</div>'+go('diag',started?'진단 평가 이어서 하기':'진단 평가 시작')}
 ${mockOpen()?'<button class="go" data-go="mock">🎓 A1 모의 시험 보기</button>':ready?'<button data-go="mock">🎓 A1 모의 시험 (150강 후 · 미리 보기)</button>':''}
+<button data-go="ins">📣 시험 지시문</button>
 <div class="row"><button data-go="list">📒 단어장 (${S.words.length})</button>${S.d.done?'<button data-go="result">📝 진단 결과</button>':'<button data-go="map">🌱 성장 지도</button>'}</div>
 ${ready?'':'<button class="link" data-act="skip">부모 확인용: 진단 없이 강의 보기</button>'}`},
 
@@ -209,7 +213,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function ensure(){if(!S.d||!S.d.raw)S.d=newTest();if(!Array.isArray(S.done))S.done=[];if(!LESSONS[S.n])S.n=0}
 function draw(top){ensure();if(!V[S.view])S.view='home';const inLesson=['listen','read','speak','write','use','exam','quiz'].includes(S.view);
   S.midOn=inLesson&&S.n>=10&&!S.midPass;if(S.midOn)S.view='quiz';
-  if(S.view==='listen'&&L().quiz)S.view='quiz';if(S.view==='quiz'&&!L().quiz&&!S.midOn)S.view='home';closeWord();app.innerHTML=V[S.view]();if(!['diag','result','quiz','review','report','mock'].includes(S.view))markWords(app);save();fit();if(top)scrollTo(0,0)}
+  if(S.view==='listen'&&L().quiz)S.view='quiz';if(S.view==='quiz'&&!L().quiz&&!S.midOn)S.view='home';closeWord();app.innerHTML=V[S.view]();if(!['diag','result','quiz','review','report','mock','ins'].includes(S.view))markWords(app);save();fit();if(top)scrollTo(0,0)}
 function fit(){app.style.zoom=1;const need=app.offsetHeight;if(need>innerHeight)app.style.zoom=Math.max(0.8,innerHeight/need)}
 addEventListener('resize',()=>{if(!/INPUT/.test(document.activeElement.tagName))fit()});
 function fresh(){G=null;Q=null;speakReset();setup=false;S.seen=false;S.why=false;S.pick='';S.typed='';S.result=null;S.apply='';S.exam=''}
@@ -227,6 +231,7 @@ app.addEventListener('click',e=>{
   if(d.act==='qsend'){if(!S.d.text.trim())return;answer(clean(S.d.text).toLowerCase()===BANK[2][S.d.l][S.d.i][2].toLowerCase());draw(true);return}
   if(d.act==='resume'){S.d.pause=false;draw(true);return}
   if(d.act==='reveal'){S.d.show=true;draw(false);return}
+  if(d.act==='repshow'){S.repOpen=+d.i;draw(false);return}
   if(d.act==='first'){S.fromFirst=!S.fromFirst;draw(false);return}
   if(d.act==='retake'){S.fromFirst=false;S.d=newTest();S.view='diag';draw(true);return}
   if(d.act==='skip'){S.skip=true;draw(true);return}

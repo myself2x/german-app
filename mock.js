@@ -45,55 +45,72 @@ const TALK=[
 ['2부 · 묻고 대답하기 (6점)','낱말 카드 "Essen · Frühstück"과 "Freizeit · Wochenende"로 질문을 하나씩 만들고 대답하세요.','Was isst du zum Frühstück? – Ich esse Brot. Was machst du am Wochenende? – Ich spiele Fußball.',6],
 ['3부 · 부탁하고 대답하기 (6점)','그림 카드 ✏️와 🪟로 부탁을 하나씩 하고, 부탁에 대답하세요.','Kannst du mir bitte einen Stift geben? – Ja, hier bitte. Mach bitte das Fenster zu. – Ja, gern.',6]];
 const MSEC=['듣기','읽기','쓰기','말하기'];
+const SETS=[{H:MH,L:ML,FORM,MSG,TALK},...MOCKSETS.map(x=>({...x,TALK:TALK.map(([title,task,model,pt],i)=>i?[title,x.TALK[i][0],x.TALK[i][1],pt]:[title,task,x.TALK[0],pt])}))];
+const setNo=()=>(S.mock?S.mock.set:(S.mockLog||[]).at(-1)?.set)||0;
+const cur=()=>SETS[setNo()%SETS.length];
 function mockSteps(){
   const a=[];
-  [MH,ML].forEach((sec,s)=>sec.forEach(([part,plays,items],p)=>items.forEach((_,i)=>a.push({k:'c',s,p,i}))));
-  return [...a,{k:'form',s:2},{k:'msg',s:2},...TALK.map((_,i)=>({k:'talk',s:3,i}))];
+  [cur().H,cur().L].forEach((sec,s)=>sec.forEach(([part,plays,items],p)=>items.forEach((_,i)=>a.push({k:'c',s,p,i}))));
+  return [...a,{k:'form',s:2},{k:'msg',s:2},...cur().TALK.map((_,i)=>({k:'talk',s:3,i}))];
 }
 // options in a stable but mixed order
-const mockOpts=(o,i)=>o.length===2?(o.includes('맞음')?['맞음','틀림']:['a','b']):[...o.slice(i%o.length),...o.slice(0,i%o.length)];
+const mockOpts=(o,i)=>{if(o.length===2)return o.includes('맞음')?['맞음','틀림']:['a','b'];const k=(i+(S.mockLog||[]).length)%o.length;return [...o.slice(k),...o.slice(0,k)]};
 const norm=s=>(s||'').toLowerCase().replace(/[.,!]/g,' ').replace(/\s+/g,' ').trim();
-function mockStart(){S.mock={i:0,ans:{},plays:0}}
+// each new exam takes the next set
+function mockStart(){const last=(S.mockLog||[]).at(-1);S.mock={i:0,ans:{},plays:0,set:last?((last.set||0)+1)%SETS.length:0}}
 function mockScore(m){
+  const {FORM,MSG,TALK}=cur();
   const raw=[0,0,0,0],wrong=[];
   mockSteps().forEach((st,n)=>{const v=m.ans[n];
-    if(st.k==='c'){const [de,q,ok]=(st.s?ML:MH)[st.p][2][st.i];if(v===ok)raw[st.s]++;else wrong.push({s:st.s,part:st.p+1,de,q,mine:v,ok})}
+    if(st.k==='c'){const [de,q,ok]=(st.s?cur().L:cur().H)[st.p][2][st.i];if(v===ok)raw[st.s]++;else wrong.push({s:st.s,part:st.p+1,de,q,mine:v,ok})}
     else if(st.k==='form')FORM.f.forEach(([label,ok],k)=>{const t=norm((v||[])[k]);if(ok.includes(t))raw[2]++;else wrong.push({s:2,part:1,q:label,mine:t||'(빈칸)',ok:ok[0]})});
     else if(st.k==='msg')MSG.points.forEach(([label,re,pt])=>{if(re.test(v||''))raw[2]+=pt;else wrong.push({s:2,part:2,q:label,mine:'빠진 것 같아요'})});
     else raw[3]+=TALK[st.i][3]*(v||0);
   });
   const pts=raw.map(r=>Math.round(r*25/15*10)/10),total=Math.round(raw.reduce((a,b)=>a+b,0)*25/15);
-  return {date:day(),pts,total,pass:total>=60,wrong,msg:m.ans[mockSteps().findIndex(x=>x.k==='msg')]||''};
+  return {set:m.set,date:day(),pts,total,pass:total>=60,wrong,msg:m.ans[mockSteps().findIndex(x=>x.k==='msg')]||''};
 }
 function mockReport(r){
+  const log=S.mockLog||[],{MSG}=SETS[r.set||0],prev=log[log.indexOf(r)-1];
+  const best=MSEC.filter((_,k)=>r.pts[k]>=20),low=MSEC.filter((_,k)=>r.pts[k]<15);
+  const summary=`${best.length?`<div>👍 잘한 영역: <b>${best.join(', ')}</b></div>`:''}${low.length?`<div>💪 더 열심히 할 영역: <b>${low.join(', ')}</b></div>`:''}${prev?`<div class="sub">지난번 ${prev.total}점 → 이번 ${r.total}점</div>`:''}`;
   const grade=r.total>=90?'sehr gut (아주 우수)':r.total>=80?'gut (우수)':r.total>=70?'befriedigend (보통)':r.total>=60?'ausreichend (합격)':'아직 합격선 아래';
   const tip=['짧은 안내와 메시지를 🔊 듣고 숫자, 시간, 요일을 받아 적어 보세요.','표지판과 쪽지에서 nicht, geschlossen, frei 같은 낱말을 먼저 찾아보세요.','신청서 낱말(Familienname, Alter)과 편지의 세 가지 내용을 빠짐없이 쓰는 연습을 하세요.','자기소개를 외우지 말고 질문을 바꿔 가며 말해 보세요.'];
-  return `<div class="card warm"><b style="font-size:24px">${r.total} / 100점 · ${r.pass?'합격!':'불합격'}</b><div>${grade} · 60점부터 합격</div></div>
+  return `<div class="card warm"><b style="font-size:24px">${r.total} / 100점 · ${r.pass?'합격!':'불합격'}</b><div>${grade} · 60점부터 합격</div>${summary}</div>
 <div class="card">${MSEC.map((n,k)=>`<div style="display:flex;justify-content:space-between"><b>${n}</b><span class="${r.pts[k]<15?'bad':''}">${r.pts[k]} / 25</span></div>${r.pts[k]<20?`<div class="sub">${tip[k]}</div>`:''}`).join('')}<div class="sub">편지는 내용이 들어 있는지만 자동으로 확인하고, 말하기는 직접 매긴 점수예요. 실제 시험에서는 채점관이 평가해요.</div></div>
 ${r.wrong.length?`<div class="card"><b>다시 볼 문제 ${r.wrong.length}개</b>${r.wrong.map(w=>`<div class="ex" style="flex-direction:column;align-items:stretch;gap:4px"><div class="sub">${MSEC[w.s]} ${w.part}부 · ${esc(w.q)}</div>${w.de?`<div lang="de">${esc(w.de)}</div>`:''}<div class="sub">내 답: ${esc(w.mine||'(없음)')}</div>${w.ok?`<b>정답: ${esc(w.ok)}</b>`:''}${w.s===0?`<button data-say="${esc(w.de)}" data-rate="0.8">🔊 듣기</button>`:''}</div>`).join('')}</div>`:''}
 <div class="card"><b>편지 모범 답안</b><div lang="de" style="white-space:pre-line">${MSG.model}</div>${r.msg?`<div class="sub">내가 쓴 편지</div><div lang="de" style="white-space:pre-line">${esc(r.msg)}</div>`:''}</div>`;
 }
+function mockHistory(){
+  const log=S.mockLog||[];if(!log.length)return '';
+  const open=S.mockOpen??log.length-1;
+  return `<h1>시험 기록 (${log.length}번)</h1><div class="card">${log.map((r,i)=>{const low=MSEC.filter((_,k)=>r.pts[k]<15);
+    return `<button data-act="mshowlog" data-i="${i}" class="${i===open?'on':''}" style="flex-direction:column;align-items:stretch;text-align:left"><span style="display:flex;justify-content:space-between"><b>${i+1}번째 · ${r.date}</b><b>${r.total}점 ${r.pass?'합격':'불합격'}</b></span><span style="font-size:13px">${MSEC.map((n,k)=>`${n} ${r.pts[k]}`).join(' · ')}</span><span style="font-size:13px">${low.length?'부족: '+low.join(', '):'부족한 영역 없음'}</span></button>`}).join('')}</div>
+<b>${open+1}번째 시험 자세히</b>${mockReport(log[open])}`;
+}
 function mockView(){
   const back='<button class="link" data-go="home">← 처음으로</button><h1>🎓 A1 모의 시험</h1>';
   const m=S.mock,last=(S.mockLog||[]).at(-1),steps=mockSteps();
-  if(!m)return `${back}<div class="card">듣기 · 읽기 · 쓰기 · 말하기, 각 25점이에요. 100점에 60점부터 합격이에요.<div class="sub">듣기 1·3부는 두 번, 2부는 한 번만 들을 수 있어요. 답은 끝난 뒤에 알려 줘요.</div>${mockOpen()?'':`<div class="sub">정식 응시는 ${COURSE}강을 모두 마치면 열려요. 지금은 미리 보기예요.</div>`}</div><button class="go" data-act="mstart">시험 시작</button>${last?`<h1>지난 결과 · ${last.date}</h1>${mockReport(last)}`:''}`;
-  if(m.i>=steps.length)return `${back}${mockReport(last)}<button class="go" data-act="mquit">마치기</button>`;
+  if(!m)return `${back}<div class="card">듣기 · 읽기 · 쓰기 · 말하기, 각 25점이에요. 100점에 60점부터 합격이에요.<div class="sub">듣기 1·3부는 두 번, 2부는 한 번만 들을 수 있어요. 답은 끝난 뒤에 알려 줘요.</div>${mockOpen()?'':`<div class="sub">정식 응시는 ${COURSE}강을 모두 마치면 열려요. 지금은 미리 보기예요.</div>`}</div><button class="go" data-act="mstart">${last?'🔄 새 시험 (다른 문제)':'시험 시작'}</button>${mockHistory()}`;
+  if(m.i>=steps.length)return `${back}${mockReport(last)}<button class="go" data-act="mstart">🔄 새 시험 (다른 문제)</button><button data-act="mquit">마치기</button>`;
   const st=steps[m.i],v=m.ans[m.i],next=(ok=true)=>ok?'<button class="go" data-act="mnext">다음</button>':'';
   let body;
   if(st.k==='c'){
-    const [part,plays,items]=(st.s?ML:MH)[st.p],[de,q,...o]=items[st.i];
+    const [part,plays,items]=(st.s?cur().L:cur().H)[st.p],[de,q,...o]=items[st.i];
     body=(st.s?`<div class="de" lang="de" style="white-space:pre-line">${esc(de)}</div>`:`<button data-act="mplay" ${m.plays>=plays?'disabled':''}>🔊 듣기 (${plays-m.plays}번 남음)</button>`)+`<b>${esc(q)}</b>`+mockOpts(o,st.i+st.p).map(t=>`<button data-act="mpick" data-v="${esc(t)}" class="${v===t?'on':''}">${esc(t)}</button>`).join('')+next(v!==undefined);
-  }else if(st.k==='form')body=`<div>${FORM.text}</div>${FORM.f.map(([label],k)=>`<label class="sub">${label}<input data-m="${k}" value="${esc((v||[])[k]||'')}" lang="de" autocomplete="off" autocorrect="off" spellcheck="false"></label>`).join('')}${next()}`;
-  else if(st.k==='msg')body=`<div>${MSG.task}</div><textarea data-m="text" lang="de" rows="7" autocorrect="off" spellcheck="false" style="font:18px inherit;border-radius:14px;padding:10px" aria-label="편지">${esc(v||'')}</textarea><div class="sub">ä ö ü ß는 자판에서 길게 누르면 나와요.</div>${next()}`;
-  else{const [title,task,model,pt]=TALK[st.i];body=`<b>${title}</b><div>${task}</div><div class="sub">소리 내어 말한 뒤 예시를 열어 비교하고, 부모님과 함께 점수를 골라요.</div>${m.show?`<div lang="de">${model}</div><button data-say="${esc(model)}" data-rate="0.8">🔊 예시 듣기</button>${[['잘했어요',1],['절반쯤 했어요',0.5],['어려웠어요',0]].map(([t,x])=>`<button data-act="mrate" data-v="${x}">${t}</button>`).join('')}`:'<button data-act="mshow">말했어요 · 예시 보기</button>'}`}
-  return `${back}<div class="sub">${MSEC[st.s]} · ${m.i+1} / ${steps.length}</div><div class="card">${body}</div><button class="link" data-act="mquit">시험 그만두기</button>`;
+  }else if(st.k==='form')body=`<div>${cur().FORM.text}</div>${cur().FORM.f.map(([label],k)=>`<label class="sub">${label}<input data-m="${k}" value="${esc((v||[])[k]||'')}" lang="de" autocomplete="off" autocorrect="off" spellcheck="false"></label>`).join('')}${next()}`;
+  else if(st.k==='msg')body=`<div>${cur().MSG.task}</div><textarea data-m="text" lang="de" rows="7" autocorrect="off" spellcheck="false" style="font:18px inherit;border-radius:14px;padding:10px" aria-label="편지">${esc(v||'')}</textarea><div class="sub">ä ö ü ß는 자판에서 길게 누르면 나와요.</div>${next()}`;
+  else{const [title,task,model,pt]=cur().TALK[st.i];body=`<b>${title}</b><div>${task}</div><div class="sub">소리 내어 말한 뒤 예시를 열어 비교하고, 부모님과 함께 점수를 골라요.</div>${m.show?`<div lang="de">${model}</div><button data-say="${esc(model)}" data-rate="0.8">🔊 예시 듣기</button>${[['잘했어요',1],['절반쯤 했어요',0.5],['어려웠어요',0]].map(([t,x])=>`<button data-act="mrate" data-v="${x}">${t}</button>`).join('')}`:'<button data-act="mshow">말했어요 · 예시 보기</button>'}`}
+  return `${back}<div class="sub">${MSEC[st.s]} · ${m.i+1} / ${steps.length}</div><div class="card">${insHead(st,m.ins)}${body}</div><button class="link" data-act="mquit">시험 그만두기</button>`;
 }
-function mockNext(){const m=S.mock;m.i++;m.plays=0;m.show=false;if(m.i>=mockSteps().length){S.mockLog=[...(S.mockLog||[]),mockScore(m)].slice(-10);studied(10)}}
+function mockNext(){const m=S.mock;m.i++;m.plays=0;m.show=false;m.ins=false;if(m.i>=mockSteps().length){S.mockLog=[...(S.mockLog||[]),mockScore(m)].slice(-30);studied(10)}}
 function mockClick(d){
   const m=S.mock;
-  if(d.act==='mstart')mockStart();
+  if(d.act==='mshowlog'){S.mockOpen=+d.i;draw(false);return true}
+  if(d.act==='mins'){m.ins=true;draw(false);return true}
+  if(d.act==='mstart'){S.mockOpen=null;mockStart()}
   else if(d.act==='mquit')S.mock=null;
-  else if(d.act==='mplay'){const st=mockSteps()[m.i];if(m.plays<MH[st.p][1]){m.plays++;say(MH[st.p][2][st.i][0],0.85)}draw(false);return true}
+  else if(d.act==='mplay'){const st=mockSteps()[m.i];const H=cur().H;if(m.plays<H[st.p][1]){m.plays++;say(H[st.p][2][st.i][0],0.85)}draw(false);return true}
   else if(d.act==='mpick'){m.ans[m.i]=d.v;draw(false);return true}
   else if(d.act==='mshow'){m.show=true;draw(false);return true}
   else if(d.act==='mrate'){m.ans[m.i]=+d.v;mockNext()}

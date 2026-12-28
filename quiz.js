@@ -25,7 +25,7 @@ function quizView(){
   if(!x){
     const pc=Q.total.map((n,k)=>n?Math.round(Q.right[k]/n*100):null);
     const pass=(!Q.mid&&L().quiz==='review')||pc.every(p=>p===null||p>=70);
-    Q.rep=Q.rep||makeReport(pass);
+    Q.rep=Q.rep||(S.repOpen=null,makeReport(pass));
     return `${top}<div class="card warm"><b>${pass?(Q.mid||L().quiz==='check'?'통과했어요!':'복습 끝!'):'70% 아래인 영역을 다시 익히고 도전해요.'}</b></div>${reportHTML(Q.rep)}${pass?`<button class="go" data-act="${Q.mid?'midfinish':'finish'}">${Q.mid?'11강 열기':'끝내기'}</button>`:'<button class="go" data-act="qretry">다시 점검하기</button>'}`;
   }
   let body;

@@ -5,7 +5,7 @@ function makeReport(pass){
   const pc=Q.total.map((n,k)=>n?Math.round(Q.right[k]/n*100):null);
   const les={};Q.log.forEach(e=>{const t=les[e.les]||(les[e.les]=[0,0]);t[1]++;if(e.ok)t[0]++});
   const rep={kind,title:Q.mid?'생일 시험 · 1~10강':`${S.n+1}강 · ${L().t}`,date:day(),pass,pc,prev:old?old.pc:null,les,wrong:Q.log.filter(e=>!e.ok)};
-  S.reports=[...(S.reports||[]),rep].slice(-20);save();return rep;
+  S.reports=[...(S.reports||[]),rep].slice(-60);save();return rep;
 }
 const lesName=k=>`${+k+1}강 ${LESSONS[k].t}`;
 function reportHTML(r){
@@ -19,6 +19,8 @@ ${weakest.length?`<div class="card warm"><b>💪 더 열심히 할 부분</b><di
 ${r.wrong.length?`<div class="card"><b>틀린 문제 ${r.wrong.length}개</b>${r.wrong.map(e=>`<div class="ex" style="flex-direction:column;align-items:stretch;gap:4px"><div class="sub">${QAREA[e.a]}${e.q?' · '+esc(e.q):''}</div>${e.a<2?`<div lang="de">${esc(e.de)}</div>`:''}<div class="sub">내 답: ${esc(e.mine)}</div><b>정답: ${e.mark||esc(e.ans)}</b><button data-say="${esc(e.de)}" data-rate="0.6">🔊 듣기</button></div>`).join('')}</div>`:''}`;
 }
 function reportView(){
-  const r=(S.reports||[]).at(-1);
-  return `<button class="link" data-go="home">← 처음으로</button><h1>지난 시험 피드백</h1>${r?`<div class="sub">${r.title} · ${r.date} · ${r.pass?'통과':'다시 도전'}</div>${reportHTML(r)}`:'<div class="card">아직 본 시험이 없어요.</div>'}`;
+  const all=S.reports||[],open=S.repOpen??all.length-1,r=all[open];
+  // number each attempt within its own exam
+  const nth=i=>all.slice(0,i+1).filter(x=>x.kind===all[i].kind).length;
+  return `<button class="link" data-go="home">← 처음으로</button><h1>시험 기록</h1>${r?`<div class="card">${all.map((x,i)=>`<button data-act="repshow" data-i="${i}" class="${i===open?'on':''}" style="flex-direction:column;align-items:stretch;text-align:left"><b>${x.title} · ${nth(i)}번째 · ${x.pass?'통과':'다시 도전'}</b><span style="font-size:13px">${x.date} · ${QAREA.map((a,k)=>x.pc[k]===null?'':`${a} ${x.pc[k]}%`).filter(Boolean).join(' · ')}</span><span style="font-size:13px">${QAREA.filter((_,k)=>x.pc[k]!==null&&x.pc[k]<70).map(a=>a).join(', ')?'부족: '+QAREA.filter((_,k)=>x.pc[k]!==null&&x.pc[k]<70).join(', '):'부족한 영역 없음'}</span></button>`).join('')}</div><b>${r.title} · ${nth(open)}번째 자세히</b>${reportHTML(r)}`:'<div class="card">아직 본 시험이 없어요.</div>'}`;
 }

@@ -29,6 +29,8 @@ s:[['"Wo wohnst du?" 부산(Busan)에 산다고 대답하세요.','Ich wohne in 
 }];
 function midItems(){
   const m=MID[(S.midTry||0)%2];
+  // lesson (0-based) each question practises, so the feedback can point back to it
+  const tag=[[[3,9,7,4,8],[5,6,4,7,9],[3,5,6,8],[7,9]],[[3,7,9,1,2],[4,6,2,9,7],[2,5,6,8],[3,7]]][(S.midTry||0)%2];
   const choose=(a,i)=>([de,q,...o],k)=>({a,de,q,ok:o[0],opts:[...o.slice((k+i)%3),...o.slice(0,(k+i)%3)]});
-  return [...m.l.map(choose(0,1)),...m.r.map(choose(1,2)),...m.w.map(([q,de])=>({a:2,q,de,make:true})),...m.s.map(([q,de])=>({a:3,q,de,make:true}))];
+  return [...m.l.map(choose(0,1)),...m.r.map(choose(1,2)),...m.w.map(([q,de])=>({a:2,q,de,make:true})),...m.s.map(([q,de])=>({a:3,q,de,make:true}))].map((x,n)=>({...x,les:tag.flat()[n]}));
 }

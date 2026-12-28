@@ -13,7 +13,7 @@ function quizItems(){
   return half(0).map(k=>choose(k,0)).concat(half(1).map(k=>choose(k,1)),[0,3,5,6].map(write),[1,4].map(k=>({a:3,les:LESSONS.indexOf(base[k]),de:pair(base[k],k)[0]})));
 }
 function quizStart(){speakReset();Q={n:S.n,mid:!!S.midOn,items:quizItems(),i:0,right:[0,0,0,0],total:[0,0,0,0],typed:'',log:[],rep:null}}
-const refText=()=>S.view==='quiz'&&Q&&Q.items[Q.i]?Q.items[Q.i].de:fill(L().de);
+const refText=()=>S.view==='mock'?'':S.view==='quiz'&&Q&&Q.items[Q.i]?Q.items[Q.i].de:fill(L().de);
 function quizAnswer(ok,mine){
   const x=Q.items[Q.i];Q.total[x.a]++;if(ok)Q.right[x.a]++;
   Q.log.push({a:x.a,les:x.les,ok,mine,de:x.de,q:x.q,ans:x.a<2?x.ok:x.de,mark:x.a===2&&!ok?diff(clean(mine),clean(x.de)).out:''});

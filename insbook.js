@@ -13,7 +13,7 @@ const INS=[
 ['Fragen Sie und antworten Sie.','프라겐 지 운트 안트보어텐 지','묻고 대답하세요.'],
 ['Bitten Sie um etwas und reagieren Sie.','비텐 지 움 에트바스 운트 레아기렌 지','무언가를 부탁하고 대답하세요.']];
 // which lines head each step of the mock exam
-const insFor=st=>st.k==='form'?[6]:st.k==='msg'?[7,8]:st.k==='talk'?[[9],[10],[11]][st.i]:st.s?[[4,3],[4,5],[4,3]][st.p]:[[0,1],[3,2],[0,1]][st.p];
+const insFor=st=>st.k==='form'?[6]:st.k==='msg'?[7,8]:st.k==='talk'?[[9],[10],[11]][cur().TALK[st.i][0]]:st.s?[[4,3],[4,5],[4,3]][st.p]:[[0,1],[3,2],[0,1]][st.p];
 const insHead=(st,show)=>`<div class="ex" style="flex-direction:column;align-items:stretch;gap:4px">${insFor(st).map(i=>`<div><b lang="de">${INS[i][0]}</b>${show?`<div class="sub">${INS[i][2]}</div>`:''}</div>`).join('')}${show?'':'<button class="link" data-act="mins">지시문 뜻 보기</button>'}</div>`;
 function insView(){
   return `<button class="link" data-go="home">← 처음으로</button><h1>📣 시험 지시문</h1><div class="card sub">A1 시험에 나오는 지시문이에요. 뜻을 가리고도 알 수 있을 때까지 들어 보세요.</div>${INS.map(([de,pr,ko])=>`<div class="card"><b lang="de">${de}</b><div class="sub">${pr}</div><div>${ko}</div>${both(de)}</div>`).join('')}`;

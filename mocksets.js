@@ -37,10 +37,7 @@ FORM:{text:'친구 Lisa Weber는 열 살이고 함부르크 Schulstraße 5번지
  f:[['Familienname (성)',['weber']],['Alter (나이)',['10','zehn']],['Wohnort (사는 도시)',['hamburg']],['Sprachen (독일어, 영어)',['deutsch englisch','deutsch und englisch','englisch deutsch','englisch und deutsch']],['Kurs',['gitarre','gitarrenkurs']]]},
 MSG:{task:'친구 Anna에게 30낱말 안팎의 편지를 쓰세요. ① 토요일에 생일 파티를 한다 ② 몇 시에 시작하는지 ③ 올 수 있는지 물어보기',
  model:'Liebe Anna,\nam Samstag mache ich eine Geburtstagsparty. Die Party beginnt um drei Uhr. Kannst du kommen? Ich freue mich!\nViele Grüße\nMin',
- points:[['생일 파티를 한다고 알리기',/party|geburtstag/i,3],['몇 시에 시작하는지',/um\s+[\wäöüß]+/i,3],['올 수 있는지 묻기',/(kannst du|kommst du|hast du)[^?]*\?/i,3],['인사말로 시작하고 끝내기',/(hallo|lieber|liebe)[\s\S]*(grüße|gruß|tschüss|bis bald|bis dann)/i,1]]},
-TALK:['Ich heiße Min. Ich bin zwölf Jahre alt. Ich komme aus Korea. Ich lerne Deutsch. Ich höre gern Musik.',
- ['낱말 카드 "Schule · Fach"와 "Familie · Geschwister"로 질문을 하나씩 만들고 대답하세요.','Was ist dein Lieblingsfach? – Mathe. Hast du Geschwister? – Ja, einen Bruder.'],
- ['그림 카드 🚪와 📖로 부탁을 하나씩 하고, 부탁에 대답하세요.','Mach bitte die Tür auf. – Ja, gern. Kann ich bitte dein Buch haben? – Ja, hier bitte.']]},
+ points:[['생일 파티를 한다고 알리기',/party|geburtstag/i,3],['몇 시에 시작하는지',/um\s+[\wäöüß]+/i,3],['올 수 있는지 묻기',/(kannst du|kommst du|hast du)[^?]*\?/i,3],['인사말로 시작하고 끝내기',/(hallo|lieber|liebe)[\s\S]*(grüße|gruß|tschüss|bis bald|bis dann)/i,1]]}},
 {H:[
 [1,2,[['Wie viel kostet die Fahrkarte? – Für Kinder zwei Euro fünfzig.','어린이 표는 얼마인가요?','2.50유로','1.50유로','5유로'],
 ['Wann hast du Geburtstag? – Am dritten Mai.','생일은 언제인가요?','5월 3일','3월 5일','5월 13일'],
@@ -77,8 +74,5 @@ FORM:{text:'친구 Ali Kaya는 열한 살이고 터키(Türkei)에서 왔어요.
  f:[['Familienname (성)',['kaya']],['Alter (나이)',['11','elf']],['Heimatland (나라)',['türkei','die türkei','tuerkei']],['Straße und Hausnummer',['parkweg 3']],['Hobby',['fußball','fussball']]]},
 MSG:{task:'새 친구 Jonas에게 30낱말 안팎의 편지를 쓰세요. ① 함께 축구를 하고 싶다 ② 언제가 좋은지(요일이나 시각) ③ 시간이 있는지 물어보기',
  model:'Hallo Jonas,\nich möchte mit dir Fußball spielen. Am Freitag um vier Uhr ist gut. Hast du Zeit?\nBis bald\nMin',
- points:[['축구를 하고 싶다고 알리기',/fußball|fussball/i,3],['언제가 좋은지',/(am|um)\s+[\wäöüß]+/i,3],['시간이 있는지 묻기',/(hast du|kannst du|wollen wir|können wir)[^?]*\?/i,3],['인사말로 시작하고 끝내기',/(hallo|lieber|liebe)[\s\S]*(grüße|gruß|tschüss|bis bald|bis dann)/i,1]]},
-TALK:['Ich heiße Min. Ich bin zwölf. Ich wohne in Seoul. Ich spreche Koreanisch und ein bisschen Deutsch. Ich spiele gern Fußball.',
- ['낱말 카드 "Essen · Obst"와 "Zeit · aufstehen"으로 질문을 하나씩 만들고 대답하세요.','Magst du Obst? – Ja, ich mag Äpfel. Wann stehst du auf? – Um sieben Uhr.'],
- ['그림 카드 💧와 🪑로 부탁을 하나씩 하고, 부탁에 대답하세요.','Gib mir bitte ein Glas Wasser. – Ja, gern. Kann ich den Stuhl haben? – Ja, bitte.']]}
+ points:[['축구를 하고 싶다고 알리기',/fußball|fussball/i,3],['언제가 좋은지',/(am|um)\s+[\wäöüß]+/i,3],['시간이 있는지 묻기',/(hast du|kannst du|wollen wir|können wir)[^?]*\?/i,3],['인사말로 시작하고 끝내기',/(hallo|lieber|liebe)[\s\S]*(grüße|gruß|tschüss|bis bald|bis dann)/i,1]]}}
 ];

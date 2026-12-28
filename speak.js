@@ -55,7 +55,7 @@ function assess(pcm,text){
   const input=K.AudioInputStream.createPushStream(K.AudioStreamFormat.getWaveFormatPCM(16000,16,1));
   input.write(pcm.buffer);input.close();
   const rec=new K.SpeechRecognizer(cfg,K.AudioConfig.fromStreamInput(input));
-  new K.PronunciationAssessmentConfig(text,K.PronunciationAssessmentGradingSystem.HundredMark,K.PronunciationAssessmentGranularity.Phoneme,true).applyTo(rec);
+  new K.PronunciationAssessmentConfig(text,K.PronunciationAssessmentGradingSystem.HundredMark,K.PronunciationAssessmentGranularity.Phoneme,!!text).applyTo(rec); // empty text = free speech
   return new Promise((ok,no)=>{
     const timer=setTimeout(()=>{rec.close();no(new Error('timeout'))},20000);
     rec.recognizeOnceAsync(res=>{
@@ -63,7 +63,7 @@ function assess(pcm,text){
       if(res.reason===K.ResultReason.Canceled){no(new Error(res.errorDetails));return}
       if(res.reason!==K.ResultReason.RecognizedSpeech){ok({err:'소리가 잘 안 들렸어요. 조금 더 크게 다시 말해 보세요.'});return}
       const j=JSON.parse(res.properties.getProperty(K.PropertyId.SpeechServiceResponse_JsonResult)).NBest[0];
-      ok({total:Math.round(j.PronunciationAssessment.PronScore),words:(j.Words||[]).map(w=>({w:w.Word,s:Math.round(w.PronunciationAssessment.AccuracyScore||0),e:w.PronunciationAssessment.ErrorType})).filter(w=>w.e!=='Insertion')});
+      ok({text:res.text,total:Math.round(j.PronunciationAssessment.PronScore),words:(j.Words||[]).map(w=>({w:w.Word,s:Math.round(w.PronunciationAssessment.AccuracyScore||0),e:w.PronunciationAssessment.ErrorType})).filter(w=>w.e!=='Insertion')});
     },e=>{clearTimeout(timer);rec.close();no(e)});
   });
 }

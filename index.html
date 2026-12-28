@@ -66,6 +66,8 @@ body.talk .mia .mouth{animation:talk .28s ease-in-out infinite alternate}
 .w{cursor:pointer;text-decoration:underline dotted #8b91ab;text-underline-offset:4px}
 #pop{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);max-width:414px;margin:0 auto;background:#fff;border:2px solid var(--blue);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 28px #0004;z-index:9}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <main id="app"></main>
@@ -123,7 +125,7 @@ function diff(a,b){
 const clean=s=>s.replace(/[!.,?]/g,'').replace(/\s+/g,' ').trim();
 
 // German age: where the test placed you, plus one year for every ten finished lessons
-const myAge=()=>Math.min(13,(S.d&&S.d.done?age():1)+Math.floor(S.done.length/10));
+const myAge=()=>Math.min(13,(S.d&&S.d.done?age():1)+(S.midPass?1:0)+(S.done.includes(19)?1:0));
 const stageOf=a=>STAGES.findIndex(([x,y])=>a>=x&&a<=y);
 // lesson to start from, chosen by the placement test (listening, reading, writing)
 const level=()=>Math.floor((S.d.passed[0]+S.d.passed[1]+S.d.passed[2])/3);
@@ -149,7 +151,7 @@ home:()=>{const ready=S.d.done||S.skip,k=nextLesson(),started=S.d.a||S.d.l||S.d.
 <div class="card"><label for="name" class="sub">독일어로 부를 내 이름 (영어 글자)</label><input id="name" value="${esc(S.name)}" placeholder="Min" autocomplete="off" maxlength="20"></div>
 ${S.d.done?`<div class="card" style="flex-direction:row;align-items:center"><div style="width:60px">${CHARS[stageOf(myAge())].replace('<svg ','<svg style="width:60px;height:90px" ')}</div><div style="flex:1"><b style="font-size:20px">독일어 ${myAge()}살</b><div class="sub">끝낸 강의 ${S.done.length} / ${LESSONS.length}</div></div><button data-go="map">성장 지도</button></div>`:''}
 ${ready?todayCard():''}
-${ready?`<button class="go" data-lesson="${k}">${k>=10&&!S.midPass?'📝 중간 평가 (1~10강)':S.done.length===LESSONS.length?'1강부터 복습':(k+1)+'강 시작 · '+LESSONS[k].t}</button><button data-go="lessons">📚 강의 목록</button>`:'<div class="card warm">먼저 진단 평가로 지금 실력을 확인해요.<br>이틀로 나눠서, 원하면 한 번에 해요. 어려우면 일찍 끝나요.</div>'+go('diag',started?'진단 평가 이어서 하기':'진단 평가 시작')}
+${ready?`<button class="go" data-lesson="${k}">${k>=10&&!S.midPass?'🎂 생일 시험 (1~10강)':S.done.length===LESSONS.length?'1강부터 복습':(k+1)+'강 시작 · '+LESSONS[k].t}</button><button data-go="lessons">📚 강의 목록</button>`:'<div class="card warm">먼저 진단 평가로 지금 실력을 확인해요.<br>이틀로 나눠서, 원하면 한 번에 해요. 어려우면 일찍 끝나요.</div>'+go('diag',started?'진단 평가 이어서 하기':'진단 평가 시작')}
 <div class="row"><button data-go="list">📒 단어장 (${S.words.length})</button>${S.d.done?'<button data-go="result">📝 진단 결과</button>':'<button data-go="map">🌱 성장 지도</button>'}</div>
 ${ready?'':'<button class="link" data-act="skip">부모 확인용: 진단 없이 강의 보기</button>'}`},
 
@@ -158,7 +160,7 @@ lessons:()=>`<button class="link" data-go="home">← 처음으로</button><h1>�
 map:()=>{const a=myAge(),now=stageOf(a);return `<button class="link" data-go="home">← 처음으로</button><h1>성장 지도 · 지금 ${a}살</h1>
 <div class="card sub">B1 · 고등학교 (19살 졸업)<br>A2 · 중학교 (16살 졸업)</div>
 <b>A1 · 자라는 내 모습 (13살 졸업)</b><div class="map">${STAGES.map(([x,y,n,t],i)=>`<div class="${i===now?'now':i>now?'later':''}">${CHARS[i]}<b>${n}</b><br>${i===now?'지금 나':t}</div>`).join('')}<div style="display:flex;align-items:center;justify-content:center">A1<br>졸업장</div></div>
-<div class="card">지금 열린 강의 ${LESSONS.length}개 중 ${S.done.length}개를 끝냈어요.<div class="sub">진단 결과가 시작 나이가 되고, 열 강을 끝낼 때마다 한 살 자라요.</div></div>`},
+<div class="card">지금 열린 강의 ${LESSONS.length}개 중 ${S.done.length}개를 끝냈어요.<div class="sub">진단 결과가 시작 나이가 되고, 생일 시험을 통과할 때마다 한 살 자라요.</div></div>`},
 
 listen:()=>{const l=L();return head('listen')+`<div class="card"><div style="font-size:36px;text-align:center">${l.pic}</div><div style="text-align:center;font-weight:700">${esc(fill(l.ko))}</div>${both(fill(l.de))}</div>
 <div class="card"><div class="sub">먼저 귀로만 들어 보세요.</div>${S.seen?`<div class="de" lang="de">${esc(fill(l.de))}</div><div class="sub">${esc(fill(l.pr))}</div>`:'<button data-act="seen">글자 보기</button>'}</div>${go('read','다음: 읽기')}`},
@@ -242,5 +244,6 @@ h&&h.snapshot&&h.snapshot(()=>S);
 const boot=data=>{if(data&&data.view)Object.assign(S,data);ensure();draw()};
 h&&h.ready?h.ready(boot):boot((h&&h.data)||null);
 </script>
+<script src="cute.js"></script>
 </body>
 </html>

@@ -1,0 +1,40 @@
+/* cute theme: sky, hills, candy buttons */
+:root{color-scheme:light;--blue:#5b5bd6;--ink:#2d2a55;--sub:#66628c;--bg:#eef4ff;--cta:#e8557a;--soft:#ece9fb;--warm:#fff3c9;--mint:#d5f5e5;--edge:#c9c4f0}
+html{background:#eef4ff}
+body{font-family:"Gowun Dodum",system-ui,"Apple SD Gothic Neo",sans-serif;background:linear-gradient(180deg,#cfe6ff 0,#eef4ff 260px,#fff6fb 100%) fixed;min-height:100vh}
+h1,button,.btn,.de,b{font-family:"Jua","Gowun Dodum",system-ui,sans-serif;font-weight:400}
+h1{font-size:21px}
+.card{border-radius:22px;border:2px solid #fff;box-shadow:0 5px 0 #dcd8f6}
+.warm{box-shadow:0 5px 0 #f3dd8f}
+button,.btn{border-radius:18px;border:2px solid var(--edge);box-shadow:0 4px 0 var(--edge);margin-bottom:4px;color:var(--blue);transition:transform .08s,box-shadow .08s}
+button:active,.btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--edge)}
+button.on{border-color:#3f3fb0;box-shadow:0 4px 0 #3f3fb0}
+button.go{background:var(--cta);border-color:var(--cta);box-shadow:0 5px 0 #b93459}
+button.link,.tabs button{box-shadow:none;margin:0}
+.tabs button{border-radius:14px;background:#fff;color:var(--ink)}
+.tabs button.on{background:var(--blue);color:#fff}
+.words button{background:var(--mint);border-color:#a8e3c6;box-shadow:0 4px 0 #a8e3c6;color:var(--ink)}
+input{border-radius:18px;border-color:var(--edge);background:#fff}
+.mia{width:64px;height:64px;filter:drop-shadow(0 4px 0 #c9c4f0)}
+.scene{position:relative;height:210px;border-radius:28px;overflow:hidden;background:linear-gradient(#a9d8ff,#e3f3ff 70%);border:3px solid #fff;box-shadow:0 5px 0 #dcd8f6;flex-shrink:0}
+.scene i{position:absolute;display:block;border-radius:50%}
+.sun{width:44px;height:44px;background:#ffd84d;top:14px;right:18px;box-shadow:0 0 0 10px #ffe98a80}
+.cloud{width:70px;height:22px;background:#fff;border-radius:20px!important;top:32px;left:40%}
+.cloud:after{content:"";position:absolute;width:32px;height:32px;border-radius:50%;background:#fff;left:16px;top:-14px}
+.hill{width:340px;height:160px;background:#8fd9a8;left:-90px;bottom:-100px}
+.hill2{width:360px;height:150px;background:#6fcb91;right:-120px;bottom:-102px}
+.kid{position:absolute;left:24px;bottom:18px;width:96px;animation:bob 2.4s ease-in-out infinite}
+.kid svg{width:96px;height:142px;display:block}
+.bubble{position:absolute;left:132px;right:14px;bottom:44px;background:#fff;border-radius:20px;padding:10px 14px;box-shadow:0 4px 0 #c9c4f0}
+.bubble:before{content:"";position:absolute;left:-10px;bottom:14px;border:7px solid transparent;border-right:10px solid #fff;border-left:0}
+.bubble b{font-size:19px}
+.bar{height:14px;border-radius:10px;background:#fff;overflow:hidden;margin-top:6px;border:2px solid var(--edge)}
+.bar div{height:100%;background:#ffc53d}
+.map>div{border-radius:18px;border:2px solid var(--edge)}
+.les button.done{background:var(--mint)}
+.pop-dot{position:fixed;width:12px;height:12px;border-radius:4px;pointer-events:none;z-index:20;animation:fly .9s ease-out forwards}
+.cheer{position:fixed;left:50%;top:38%;translate:-50% 0;background:#fff;border:3px solid #ffc53d;border-radius:26px;padding:8px 18px;display:flex;gap:10px;align-items:center;font:22px "Jua",sans-serif;z-index:19;pointer-events:none;white-space:nowrap;animation:cheer 1.3s forwards}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(260deg);opacity:0}}
+@keyframes cheer{0%{scale:.4;opacity:0}20%{scale:1.1;opacity:1}30%,80%{scale:1;opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.kid,.pop-dot,.cheer{animation:none}.pop-dot{display:none}.cheer{display:none}}

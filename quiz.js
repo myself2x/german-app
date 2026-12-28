@@ -20,7 +20,7 @@ function quizAnswer(ok){
 }
 function quizView(){
   if(!Q||Q.n!==S.n||Q.mid!==!!S.midOn)quizStart();
-  const top=`<button class="link" data-go="home">← 처음으로</button><h1>${Q.mid?'중간 평가 · 1~10강':`${S.n+1}강 · ${L().t}`}</h1>${Q.mid&&Q.i===0?'<div class="card warm">11강으로 가기 전에 1~10강을 확인해요. 영역마다 70% 이상이면 통과예요.</div>':''}`,x=Q.items[Q.i];
+  const top=`<button class="link" data-go="home">← 처음으로</button><h1>${Q.mid?'🎂 생일 시험 · 1~10강':`${S.n+1}강 · ${L().t}`}</h1>${Q.mid&&Q.i===0?'<div class="card warm">11강으로 가기 전에 1~10강을 확인해요. 영역마다 70% 이상이면 통과예요.</div>':''}`,x=Q.items[Q.i];
   if(!x){
     const pc=Q.total.map((n,k)=>n?Math.round(Q.right[k]/n*100):null);
     const pass=(!Q.mid&&L().quiz==='review')||pc.every(p=>p===null||p>=70);

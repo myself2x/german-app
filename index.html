@@ -185,8 +185,8 @@ ${S.exam?`<b>${ok?'정답이에요!':'글을 다시 읽고 골라 보세요.'}</
 
 list:()=>`<button class="link" data-go="home">← 처음으로</button><h1>내 단어장</h1>
 ${S.words.length?'':'<div class="card">아직 비어 있어요. 강의에서 단어를 담아 보세요.</div>'}
-${S.words.filter(w=>DICT[w]).map(w=>{const [ko,pr,ex,exko]=DICT[w];return `<div class="card"><div class="ex" style="background:none;padding:0"><div><b class="de" lang="de">${w}</b> <span class="sub">${ko}</span><div class="sub">${pr}</div></div><button data-say="${w}" data-rate="0.7" aria-label="${w} 듣기">🔊</button></div>
-<div class="ex"><div><b lang="de">${ex}</b><div class="sub">${exko}</div></div><button data-say="${ex}" data-rate="0.8" aria-label="예문 듣기">🔊</button></div>
+${S.words.filter(w=>DICT[w]||GLOSS[w.toLowerCase()]).map(w=>{const [ko,pr,ex,exko]=DICT[w]||GLOSS[w.toLowerCase()];return `<div class="card"><div class="ex" style="background:none;padding:0"><div><b class="de" lang="de">${w}</b> <span class="sub">${ko}</span><div class="sub">${pr}</div></div><button data-say="${w}" data-rate="0.7" aria-label="${w} 듣기">🔊</button></div>
+${ex?`<div class="ex"><div><b lang="de">${ex}</b><div class="sub">${exko}</div></div><button data-say="${ex}" data-rate="0.8" aria-label="예문 듣기">🔊</button></div>`:''}
 <a class="btn" target="_blank" rel="noopener" href="https://dict.naver.com/dekodict/#/search?query=${encodeURIComponent(w.replace(/^(der|die|das) /,''))}">네이버 사전에서 보기 ↗</a></div>`}).join('')}`
 };
 

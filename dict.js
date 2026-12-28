@@ -17,8 +17,9 @@ function closeWord(){const p=document.getElementById('pop');if(p)p.remove()}
 function showWord(w){
   closeWord();
   const [mean,pr]=(w===name()?['내 이름','']:GLOSS[w.toLowerCase()])||['아직 뜻이 없어요. 사전에서 찾아보세요.',''];
-  // words with a full word-list entry can be saved
-  const key=Object.keys(DICT).find(k=>bare(k).toLowerCase()===w.toLowerCase());
+  // any word with a meaning can be saved
+  const low=w.toLowerCase();
+  const key=S.words.find(k=>bare(k).toLowerCase()===low)||Object.keys(DICT).find(k=>bare(k).toLowerCase()===low)||(GLOSS[low]&&w!==name()?w:'');
   const p=document.createElement('div');p.id='pop';
   p.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><b class="de">${esc(w)}</b><button class="link" data-x="1" style="align-self:center">닫기 ✕</button></div><div>${esc(mean)}</div><div class="sub">${esc(pr)}</div>
 <div class="row"><button data-s="1">🔊 듣기</button>${key?`<button data-k="1">${S.words.includes(key)?'담았어요 ✓':'단어장에 담기'}</button>`:''}</div>

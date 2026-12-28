@@ -76,6 +76,7 @@ body.talk .mia .mouth{animation:talk .28s ease-in-out infinite alternate}
 <script src="speak.js"></script>
 <script src="quiz.js"></script>
 <script src="dict.js"></script>
+<script src="game.js"></script>
 <script>
 const KEY='de-lesson1';
 let S={view:'home',name:'',words:[],seen:false,why:false,typed:'',result:null,apply:'',exam:'',pick:'',d:null,n:0,done:[]};
@@ -139,12 +140,14 @@ function recommendCard(){
 }
 
 const V={
+review:reviewView,
 quiz:quizView,
 diag:diagView,
 result:()=>S.d.done?resultView():diagView(),
 home:()=>{const ready=S.d.done||S.skip,k=nextLesson(),started=S.d.a||S.d.l||S.d.i;return `<div class="top">${MIA}<div style="flex:1"><h1>Hallo${S.name.trim()?', '+esc(name()):''}! 👋</h1><button class="link" data-say="Hallo! Ich bin Mia, deine Lehrerin." data-rate="0.8">🔊 선생님 인사 듣기</button></div></div>
 <div class="card"><label for="name" class="sub">독일어로 부를 내 이름 (영어 글자)</label><input id="name" value="${esc(S.name)}" placeholder="Min" autocomplete="off" maxlength="20"></div>
 ${S.d.done?`<div class="card" style="flex-direction:row;align-items:center"><div style="width:60px">${CHARS[stageOf(myAge())].replace('<svg ','<svg style="width:60px;height:90px" ')}</div><div style="flex:1"><b style="font-size:20px">독일어 ${myAge()}살</b><div class="sub">끝낸 강의 ${S.done.length} / ${LESSONS.length}</div></div><button data-go="map">성장 지도</button></div>`:''}
+${ready?todayCard():''}
 ${ready?`<button class="go" data-lesson="${k}">${S.done.length===LESSONS.length?'1강부터 복습':(k+1)+'강 시작 · '+LESSONS[k].t}</button><button data-go="lessons">📚 강의 목록</button>`:'<div class="card warm">먼저 진단 평가로 지금 실력을 확인해요.<br>이틀로 나눠서, 원하면 한 번에 해요. 어려우면 일찍 끝나요.</div>'+go('diag',started?'진단 평가 이어서 하기':'진단 평가 시작')}
 <div class="row"><button data-go="list">📒 단어장 (${S.words.length})</button>${S.d.done?'<button data-go="result">📝 진단 결과</button>':'<button data-go="map">🌱 성장 지도</button>'}</div>
 ${ready?'':'<button class="link" data-act="skip">부모 확인용: 진단 없이 강의 보기</button>'}`},
@@ -161,7 +164,7 @@ listen:()=>{const l=L();return head('listen')+`<div class="card"><div style="fon
 
 read:()=>{const l=L(),p=l.words.find(w=>w[0]===S.pick);return head('read')+`<div class="card"><div class="de" lang="de">${esc(fill(l.de))}</div><div class="sub">${esc(fill(l.pr))}</div>${both(fill(l.de))}<div class="sub">새 단어를 눌러 보세요</div><div class="words" lang="de">${l.words.map(([w])=>`<button data-word="${w}" class="${S.pick===w?'on':''}">${w}</button>`).join('')}</div></div>
 ${p?`<div class="card warm"><div><b class="de">${p[0]}</b> (${p[2]}) ${p[1]}</div><div class="row">${sp(p[0],'단어 듣기',0.7)}<button data-add="${p[0]}">${S.words.includes(p[0])?'담았어요 ✓':'단어장에 담기'}</button></div></div>`:''}
-<button data-act="why">왜 이렇게 써요?</button>${S.why?`<div class="card">${l.why}</div>`:''}${go('speak','다음: 말하기')}`},
+<button data-act="why">왜 이렇게 써요?</button>${S.why?`<div class="card">${l.why}</div>${gramCard()}`:''}${go('speak','다음: 말하기')}`},
 
 speak:()=>{const l=L();return head('speak')+`<div class="card"><div class="de" lang="de">${esc(fill(l.de))}</div><div class="sub">${esc(fill(l.pr))}</div>${both(fill(l.de))}</div>
 <div class="card warm"><b>Mia 선생님</b><div>듣고 나서 소리 내어 세 번 따라 해 보세요.</div><button data-ko="${esc(l.tip)}">🔊 선생님 설명 듣기</button></div>
@@ -192,15 +195,15 @@ ${ex?`<div class="ex"><div><b lang="de">${ex}</b><div class="sub">${exko}</div><
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function ensure(){if(!S.d||!S.d.raw)S.d=newTest();if(!Array.isArray(S.done))S.done=[];if(!LESSONS[S.n])S.n=0}
-function draw(top){ensure();if(!V[S.view])S.view='home';if(S.view==='listen'&&L().quiz)S.view='quiz';if(S.view==='quiz'&&!L().quiz)S.view='home';closeWord();app.innerHTML=V[S.view]();if(!['diag','result','quiz'].includes(S.view))markWords(app);save();fit();if(top)scrollTo(0,0)}
+function draw(top){ensure();if(!V[S.view])S.view='home';if(S.view==='listen'&&L().quiz)S.view='quiz';if(S.view==='quiz'&&!L().quiz)S.view='home';closeWord();app.innerHTML=V[S.view]();if(!['diag','result','quiz','review'].includes(S.view))markWords(app);save();fit();if(top)scrollTo(0,0)}
 function fit(){app.style.zoom=1;const need=app.offsetHeight;if(need>innerHeight)app.style.zoom=Math.max(0.8,innerHeight/need)}
 addEventListener('resize',()=>{if(!/INPUT/.test(document.activeElement.tagName))fit()});
-function fresh(){Q=null;speakReset();setup=false;S.seen=false;S.why=false;S.pick='';S.typed='';S.result=null;S.apply='';S.exam=''}
+function fresh(){G=null;Q=null;speakReset();setup=false;S.seen=false;S.why=false;S.pick='';S.typed='';S.result=null;S.apply='';S.exam=''}
 app.addEventListener('input',e=>{if(e.target.id==='name'){S.name=e.target.value;save()}if(e.target.id==='qtext'){S.d.text=e.target.value;save()}if(e.target.id==='typed'&&S.view==='quiz'){Q.typed=e.target.value;return}if(e.target.id==='typed'){S.typed=e.target.value;save()}});
 app.addEventListener('click',e=>{
   const w=e.target.closest('.w');if(w){if(!mic)showWord(w.textContent);return}
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.act&&(speakClick(d.act)||quizClick(d)))return;
+  if(d.act&&(speakClick(d.act)||quizClick(d)||gameClick(d)))return;
   if(d.say){if(mic)return;say(d.say,+d.rate);return}
   if(d.ko){say(d.ko,1,'ko-KR');return}
   if(d.key){const i=document.getElementById('typed')||document.getElementById('qtext'),a=i.selectionStart??i.value.length,z=i.selectionEnd??a;i.setRangeText(d.key,a,z,'end');if(i.id==='typed'&&S.view==='quiz')Q.typed=i.value;else if(i.id==='typed')S.typed=i.value;else S.d.text=i.value;i.focus();save();return}
@@ -213,7 +216,7 @@ app.addEventListener('click',e=>{
   if(d.act==='first'){S.fromFirst=!S.fromFirst;draw(false);return}
   if(d.act==='retake'){S.fromFirst=false;S.d=newTest();S.view='diag';draw(true);return}
   if(d.act==='skip'){S.skip=true;draw(true);return}
-  if(d.act==='finish'){hush();if(!S.done.includes(S.n))S.done.push(S.n);S.view='home';draw(true);return}
+  if(d.act==='finish'){hush();studied(S.done.includes(S.n)?2:10);if(!S.done.includes(S.n))S.done.push(S.n);S.view='home';draw(true);return}
   if(d.word){S.pick=d.word;say(d.word,0.7)}
   if(d.add&&!S.words.includes(d.add))S.words.push(d.add);
   if(d.act==='seen')S.seen=true;

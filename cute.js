@@ -2,7 +2,7 @@
 const plainDraw=draw;let lastCheer='';
 function cheer(){
   const c=document.createElement('div');c.className='cheer';c.innerHTML=MIA+'<span>Super! 잘했어!</span>';document.body.appendChild(c);
-  const colors=['#e8557a','#ffc53d','#5b5bd6','#6fcb91','#63b7ff'];
+  const colors=['#f26f55','#ffc558','#4457c9','#72c7a6','#9aa6ea'];
   for(let i=0;i<28;i++){const d=document.createElement('i');d.className='pop-dot';const a=i/28*6.28,r=80+(i%4)*35;
     d.style.cssText=`left:50%;top:42%;background:${colors[i%5]};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px`;document.body.appendChild(d);setTimeout(()=>d.remove(),950)}
   setTimeout(()=>c.remove(),1350);

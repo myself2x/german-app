@@ -67,7 +67,7 @@ function diagView(){
 }
 function resultView(){
   const d=S.d;
-  return `<h1>진단 결과</h1><div class="card" style="background:var(--blue);color:#fff;text-align:center"><div>지금 내 독일어 나이 (추정)</div><div style="font-size:44px;font-weight:800">${age()}살</div></div>
+  return `<h1>진단 결과</h1><div class="card" style="background:var(--blue);color:#fff;text-align:center"><div>지금 실력은 이 나이 수준 (추정)</div><div style="font-size:44px;font-weight:800">${age()}살</div><div>키우는 캐릭터는 1살부터 자라요.</div></div>
 <div class="card">${AREAS.map((n,k)=>`<div style="display:flex;justify-content:space-between;gap:8px"><b>${n}</b><span>${d.passed[k]} / 4단계 · ${d.raw[k][1]}문제 중 ${d.raw[k][0]}개${k===3?' (스스로 평가)':''}</span></div>`).join('')}
 <div class="sub">나이는 듣기·읽기·쓰기로 계산해요. 괴테 시험 점수는 아니에요.</div></div>${recommendCard()}${go('listen',(nextLesson()+1)+'강 시작')}<button data-go="home">처음으로</button><button class="link" data-act="retake">진단 다시 하기</button>`;
 }

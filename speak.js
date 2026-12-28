@@ -41,7 +41,7 @@ function to16k(chunks,rate){
 }
 async function recStop(){
   if(!mic)return;
-  const {close,chunks,rate}=mic,me=turn,text=fill(L().de);
+  const {close,chunks,rate}=mic,me=turn,text=refText();
   close();mic=null;busy=true;draw(false);
   let r;
   try{await loadSdk();r=await assess(to16k(chunks,rate),text)}

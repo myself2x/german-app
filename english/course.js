@@ -1,0 +1,96 @@
+// 100-lesson order (one new verb each) and the first ten full lessons, built from the placement result: start at 중2.
+const MAP=[
+['일상 덩어리 표현','make take get go have wait play run travel look'],
+['약속과 일정','meet plan cancel postpone arrive leave miss call check book'],
+['사고 돈 쓰기','buy pay spend cost afford return order try choose save'],
+['겪은 일 말하기','see visit eat happen lose find forget remember break fix'],
+['일과 공부','work study learn start finish practice improve send prepare explain'],
+['부탁과 제안','ask help give bring borrow lend show recommend suggest offer'],
+['생각 말하기','think agree believe guess hope wish prefer decide mind mean'],
+['사람과 관계','know tell say talk invite introduce hang turn get-along apologize'],
+['생활과 건강','wake sleep cook clean wash exercise feel hurt rest move'],
+['뉴스와 영화 듣기','report announce expect rise fall increase reduce cause seem become']
+];
+const L=(verb,title,ko,o)=>({verb,title,ko,...o});
+const LESSONS=[
+L('make','약속과 예약 잡기','make = 새로 만들어 내는 것. 예약, 약속, 계획, 실수를 "만든다"고 해요.',{
+core:[["I need to make a reservation.","예약해야 해요."],["Can I make an appointment for tomorrow?","내일로 예약(약속) 잡을 수 있을까요?"],["I'm going to make dinner tonight.","오늘 저녁은 내가 만들 거야."],["Don't worry. Everyone makes mistakes.","걱정 마. 누구나 실수해."]],
+why:[["make a reservation / an appointment","reservation은 식당, 호텔, 좌석처럼 자리를 잡는 예약이에요. appointment는 병원, 미용실, 상담처럼 사람을 만나는 시간 약속이에요. 둘 다 동사는 take가 아니라 make예요."],["I'm going to …","이미 마음먹은 일을 말할 때 써요. 말하는 순간에 정했다면 I'll make dinner.라고 해요."]],
+quiz:[["병원 예약을 잡다","make an appointment","take an appointment","do an appointment"],["(방금 정함) 배고파? 내가 뭐 만들게.","I'll make something.","I'm making something yesterday.","I made something."]],
+dia:[["Hello, Sunny Dental. How can I help you?","예약을 잡고 싶다고 말하세요","I'd like to make an appointment."],["Sure. What day works for you?|Of course. When would you like to come in?","내일 오후가 좋다고 말하세요","Tomorrow afternoon, please."],["How about three o'clock?|We have an opening at three. Is that okay?","좋다고 하고 고마움을 전하세요","Three is fine. Thank you."]],
+heard:[["I made a mistake, so I'm going to call them back.","무슨 말인가요?","실수해서 다시 전화할 거야","전화를 잘못 걸어서 끊었어","그들이 실수해서 전화가 왔어"],["Did you make a reservation, or should I?","무엇을 묻나요?","예약했는지, 아니면 내가 할지","예약을 취소했는지","자리가 있는지"]],
+words:[["appointment","(시간) 약속, 진료 예약"],["reservation","(자리) 예약"],["opening","빈 시간"],["work for","~에게 시간이 맞다"]],
+rv:[["저녁 예약을 해야 해.","I need to make a reservation for dinner."],["내가 점심 만들게. (방금 정함)","I'll make lunch."]]}),
+L('take','시간이 걸리고, 타고, 가져가고','take = 손에 쥐어 가져오는 느낌. 사진, 교통수단, 시간, 휴식을 "가져간다"고 해요.',{
+core:[["It takes about thirty minutes.","삼십 분쯤 걸려요."],["I usually take the subway.","나는 보통 지하철을 타."],["Can you take a picture of us?","우리 사진 좀 찍어 줄래요?"],["Let's take a break.","좀 쉬자."]],
+why:[["It takes …","얼마나 걸리는지는 It takes + 시간으로 말해요. 누가 걸리는지 넣으려면 It takes me ten minutes."],["take vs make","있는 것을 가져오면 take (사진, 버스, 휴식), 새로 만들어 내면 make (예약, 음식, 실수)예요."]],
+quiz:[["집까지 한 시간 걸려.","It takes an hour to get home.","It makes an hour to get home.","I take an hour of home."],["버스를 타자.","Let's take the bus.","Let's ride on to bus.","Let's make the bus."]],
+dia:[["How do you get to work?|How do you usually get to school?","지하철을 탄다고 말하세요","I take the subway."],["How long does it take?","사십 분쯤 걸린다고 말하세요","It takes about forty minutes."],["That's long. What do you do on the way?|Wow. Aren't you bored on the way?","영어를 듣는다고 말하세요","I usually listen to English."]],
+heard:[["It only takes five minutes if you take a taxi.","무슨 말인가요?","택시를 타면 5분밖에 안 걸려","택시는 5분 뒤에 와","5분만 택시를 기다려"],["You look tired. Why don't you take a day off?","무엇을 권하나요?","하루 쉬어 보라고","하루 더 일하라고","낮잠을 자라고"]],
+words:[["take a break","잠깐 쉬다"],["take a day off","하루 휴가 내다"],["on the way","가는 길에"],["subway","지하철"]],
+rv:[["거기까지 두 시간 걸려.","It takes two hours to get there."],["내일 쉬고 싶어.","I want to take a day off tomorrow."]]}),
+L('get','받고, 되고, 가야 하고','get = 어떤 상태나 물건에 "이르는" 것. 그래서 받다, 도착하다, ~해지다가 다 돼요.',{
+core:[["I got your message.","네 메시지 받았어."],["I get home at seven.","일곱 시에 집에 도착해."],["It's getting cold.","추워지고 있어."],["Sorry, I've got to go.","미안, 나 가 봐야 해."]],
+why:[["I've got to = I gotta","have to와 같은 '해야 해'예요. 말할 때는 I gotta go처럼 줄어들어요. 늦었다는 뜻이 아니라 가야 한다는 뜻이에요."],["get + 상태","get tired, get cold, get better처럼 상태가 변하는 걸 말해요. be cold는 '춥다', get cold는 '추워지다'예요."]],
+quiz:[["나 이제 가야 해.","I gotta go.","I got gone.","I get to gone."],["점점 좋아지고 있어.","It's getting better.","It's making better.","It gets good yesterday."]],
+dia:[["Do you want to get something to eat?|Are you hungry? Let's get something to eat.","좋다고, 배고프다고 말하세요","Sure. I'm really hungry."],["What do you feel like having?|What sounds good to you?","국수를 먹고 싶다고 말하세요","I feel like having noodles."],["Great. Can you leave now?","오 분 뒤에 나갈 수 있다고 말하세요","I can leave in five minutes."]],
+heard:[["I gotta go. I've got a class in five minutes.","왜 가야 하나요?","5분 뒤에 수업이 있어서","수업에 5분 늦어서","수업이 5분 만에 끝나서"],["I didn't get what you said.","무슨 뜻인가요?","네 말을 못 알아들었어","네가 말한 걸 못 받았어","네가 아무 말도 안 했어"]],
+words:[["get","받다, 알아듣다, 도착하다"],["feel like ~ing","~하고 싶은 기분이다"],["in five minutes","5분 뒤에"],["gotta","= got to, 해야 해"]],
+rv:[["몇 시에 집에 도착해?","What time do you get home?"],["어두워지고 있어.","It's getting dark."]]}),
+L('go','가 본 적 말하기','go의 과거분사는 gone과 been 두 가지로 써요. 다녀온 경험은 been이에요.',{
+core:[["I've been to Japan.","일본에 가 본 적 있어."],["I've never been to Europe.","유럽에는 가 본 적 없어."],["Have you ever been to China?","중국에 가 본 적 있어?"],["I went there last year.","작년에 거기 갔어."]],
+why:[["I've been to / I went","언제인지 말하지 않고 '경험'이면 I've been to. last year처럼 때를 말하면 과거형 I went를 써요. I've been there last year는 틀려요."],["haven't go (X)","have 뒤에는 go가 아니라 been/gone이 와요. 안 가 봤으면 I haven't been to…"],["Japan / Japanese","나라는 Japan, China. Japanese, Chinese는 사람이나 말이에요."]],
+quiz:[["중국에 가 본 적 없어.","I haven't been to China.","I haven't go to China.","I didn't been to Chinese."],["작년에 일본에 갔어.","I went to Japan last year.","I've been to Japan last year.","I have go to Japan last year."]],
+dia:[["Have you ever been to another country?|Have you traveled abroad before?","일본과 중국에 가 봤다고 말하세요","Yes, I've been to Japan and China."],["Nice. When did you go to Japan?","작년에 갔다고 말하세요","I went there last year."],["Where do you want to go next?|Is there anywhere you want to go?","유럽에 가 보고 싶다, 아직 안 가 봤다고 말하세요","I want to go to Europe. I've never been there."]],
+heard:[["She's gone to Busan, so she isn't here.","무슨 말인가요?","부산에 가서 지금 여기 없어","부산에 갔다 와 본 적 있어","부산에 가고 싶어 해"],["I've been there twice, but I'd love to go again.","무슨 말인가요?","두 번 가 봤지만 또 가고 싶어","두 번 가려다 못 갔어","다시는 안 가고 싶어"]],
+words:[["abroad","해외로"],["ever","(지금까지) 한 번이라도"],["twice","두 번"],["I'd love to","정말 ~하고 싶어"]],
+rv:[["제주도에 가 봤어?","Have you been to Jeju?"],["그 식당에 두 번 가 봤어.","I've been to that restaurant twice."]]}),
+L('have','일정이 있다','have = 지니고 있는 것. 약속, 수업, 식사, 문제도 "가지고" 있어요.',{
+core:[["I have an appointment at two.","두 시에 약속이 있어."],["Are you available on Friday?","금요일에 시간 돼?"],["We had to postpone the meeting.","회의를 미뤄야 했어."],["I'm supposed to meet her today.","오늘 그녀를 만나기로 되어 있어."]],
+why:[["be supposed to","'그러기로 되어 있다'. 약속이나 기대가 있다는 뜻이라, I was supposed to…라고 하면 '그러기로 했는데 안 됐다'는 느낌이 나요."],["available","사람에게 쓰면 '시간이 된다', 물건에 쓰면 '구할 수 있다'예요."]],
+quiz:[["금요일에 시간 돼요.","I'm available on Friday.","I'm avoidable on Friday.","I have available Friday."],["어제 만나기로 했었어. (못 만남)","I was supposed to meet her.","I am suppose to meet her.","I supposed meet her."]],
+dia:[["Are you available this Friday?|Do you have time on Friday?","금요일엔 약속이 있다고 말하세요","Sorry, I have an appointment on Friday."],["No problem. How about Saturday?|Then are you free on Saturday?","토요일은 된다고 말하세요","Saturday works for me."],["Great. What should we do?","영화를 보자고 말하세요","Why don't we see a movie?"]],
+heard:[["The meeting has been postponed until next Monday.","회의는 어떻게 됐나요?","다음 주 월요일로 미뤄졌다","다음 주 월요일까지 한다","취소됐다"],["I was supposed to be off today, but they called me in.","오늘 무슨 일이 있었나요?","쉬는 날인데 불려 나갔다","휴가를 신청했다","전화로 쉬겠다고 했다"]],
+words:[["available","시간이 되는, 이용 가능한"],["postpone","미루다"],["until","~까지"],["be off","쉬는 날이다"]],
+rv:[["약속을 미뤄야 해.","I have to postpone my appointment."],["세 시에 수업이 있어.","I have a class at three."]]}),
+L('wait','계속 ~하고 있었어','과거에 시작해서 지금까지 이어지면 have been ~ing예요.',{
+core:[["I've been waiting for thirty minutes.","삼십 분째 기다리고 있어."],["How long have you been waiting?","얼마나 기다렸어?"],["I've been studying English since March.","3월부터 영어 공부를 하고 있어."],["I was watching TV when you called.","네가 전화했을 때 TV 보고 있었어."]],
+why:[["have been ~ing","I've waiting (X). have와 ~ing 사이에 been이 꼭 들어가요. I've been waiting."],["for / since","for는 기간(for thirty minutes), since는 시작한 때(since March)."],["was ~ing","과거의 어느 순간에 하던 중이었으면 was ~ing. 지금까지 이어지는 게 아니에요."]],
+quiz:[["한 시간째 공부 중이야.","I've been studying for an hour.","I've studying for an hour.","I'm studying since an hour."],["네가 전화했을 때 자고 있었어.","I was sleeping when you called.","I have slept when you called.","I sleep when you called."]],
+dia:[["Sorry I'm late. Have you been waiting long?|I'm so sorry. How long have you been waiting?","삼십 분째 기다렸다고 말하세요","Yes, I've been waiting for thirty minutes."],["I'm really sorry. The bus didn't come.","괜찮다고 말하세요","That's okay. Don't worry about it."],["What were you doing while you waited?","음악을 듣고 있었다고 말하세요","I was listening to music."]],
+heard:[["It's been raining since this morning.","무슨 말인가요?","아침부터 계속 비가 와","아침에 비가 왔었어","아침부터 비가 올 거래"],["I've been meaning to call you.","무슨 뜻인가요?","전화해야지 하고 계속 생각했어","계속 전화를 했어","전화의 뜻을 몰랐어"]],
+words:[["since","~부터 (지금까지)"],["while","~하는 동안"],["mean to","~하려고 마음먹다"],["be late","늦다"]],
+rv:[["얼마나 오래 공부하고 있었어?","How long have you been studying?"],["아침부터 일하고 있어.","I've been working since this morning."]]}),
+L('play','평소에 하는 일','늘 하는 일은 usually + 동사 원형이에요. do 뒤에 playing을 붙이지 않아요.',{
+core:[["I usually play video games.","보통 게임을 해."],["I enjoy watching movies.","영화 보는 걸 즐겨."],["I don't play sports very often.","운동은 자주 안 해."],["What do you do on weekends?","주말에 뭐 해?"]],
+why:[["I usually do playing (X)","'게임을 한다'는 I usually play video games. do를 쓰고 싶으면 What do you do?처럼 질문에서만 앞에 와요."],["enjoy ~ing","enjoy, finish, mind 뒤에는 ~ing. want, decide 뒤에는 to + 동사."]],
+quiz:[["나는 보통 게임을 해.","I usually play games.","I usually do playing games.","I'm usually play games."],["음악 듣는 걸 즐겨.","I enjoy listening to music.","I enjoy to listen music.","I enjoy listen to music."]],
+dia:[["What do you usually do on weekends?|So, what are your weekends like?","보통 게임을 한다고 말하세요","I usually play video games."],["What kind of games do you like?","좋아하는 게임 종류를 말하세요","I like sports games."],["Do you play with friends?|Do you usually play alone?","친구들과 온라인으로 한다고 말하세요","Yes, I play online with my friends."]],
+heard:[["I used to play soccer, but I don't anymore.","지금은 축구를 하나요?","이제 안 한다","요즘 자주 한다","곧 시작한다"],["I'm not really into games these days.","무슨 뜻인가요?","요즘은 게임에 별로 관심 없어","요즘 게임 안에 살아","게임에 못 들어가"]],
+words:[["used to","예전엔 ~했다"],["be into","~에 빠져 있다"],["these days","요즘"],["anymore","더 이상"]],
+rv:[["주말엔 보통 늦잠을 자.","I usually sleep in on weekends."],["요리하는 걸 즐겨.","I enjoy cooking."]]}),
+L('run','다 떨어지고, 늦어지고','run은 "달리다"에서 "흘러가다"로 넓어져요.',{
+core:[["We ran out of milk.","우유가 다 떨어졌어."],["I'm running late.","나 늦을 것 같아."],["We're running behind, so let's wrap this up.","늦어지고 있으니 마무리하자."],["I ran into an old friend.","옛 친구를 우연히 만났어."]],
+why:[["run out of","흘러 나가서 바닥난 그림. run out of time, run out of money."],["running late / behind","late는 약속 시간에 늦는 것, behind는 일정이 밀리는 것."],["wrap up","포장해서 묶듯이 '마무리하다'."]],
+quiz:[["시간이 다 됐어.","We're running out of time.","We're running into time.","We're running time out of."],["마무리하자.","Let's wrap this up.","Let's run this up.","Let's wrap it out of."]],
+dia:[["Where are you? The movie starts soon.|Are you on your way?","늦을 것 같다고, 미안하다고 말하세요","Sorry, I'm running late."],["How long will it take?","십 분쯤 걸린다고 말하세요","It'll take about ten minutes."],["Okay. Can you buy some water on the way? We ran out.","그러겠다고 말하세요","Sure, I'll get some."]],
+heard:[["Guess who I ran into yesterday?","무슨 말인가요?","어제 누굴 우연히 만났게?","어제 누구랑 달렸게?","어제 누가 뛰어들었게?"],["My phone's about to run out of battery.","상황은?","배터리가 곧 다 된다","전화기를 밖에 두고 왔다","배터리를 새로 샀다"]],
+words:[["run out of","다 떨어지다"],["run into","우연히 마주치다"],["wrap up","마무리하다"],["be about to","막 ~하려 하다"]],
+rv:[["돈이 다 떨어졌어.","I ran out of money."],["미안, 나 늦어지고 있어.","Sorry, I'm running late."]]}),
+L('travel','만약에 ~라면','실제가 아닌 상상은 would로 말해요.',{
+core:[["I'd travel to Europe with my family.","가족이랑 유럽을 여행할 거야. (상상)"],["If I had a free month, I'd learn to cook.","한 달 여유가 있으면 요리를 배울 텐데."],["I can't afford it right now.","지금은 그럴 형편이 안 돼."],["I wish I had studied harder.","더 열심히 공부할걸."]],
+why:[["will / would","진짜 계획이면 I'm going to travel. 상상이면 I would travel (I'd travel)."],["If I had …, I'd …","if 쪽은 과거형, 뒤쪽은 would + 원형. 지금 사실이 아니라는 표시예요."],["I wish I had + 과거분사","지난 일이 아쉬울 때. '그랬으면 좋았을 텐데'."]],
+quiz:[["(상상) 부자라면 세계 여행을 할 텐데.","If I were rich, I'd travel the world.","If I will be rich, I travel the world.","If I am rich, I traveled the world."],["더 일찍 잘걸.","I wish I had gone to bed earlier.","I wish I go to bed earlier.","I wish I will go to bed early."]],
+dia:[["What would you do if you had one free month?|Imagine you have a whole month off. What would you do?","가족과 유럽을 여행하겠다고 말하세요","I'd travel to Europe with my family."],["Which country would you visit first?","프랑스에 먼저 가겠다고 말하세요","I'd go to France first."],["Is there anything you wish you had done differently?","영어를 더 일찍 공부할걸 그랬다고 말하세요","I wish I had studied English earlier."]],
+heard:[["I'd love to go, but I can't afford it.","왜 못 가나요?","돈이 부족해서","시간이 없어서","가기 싫어서"],["I wouldn't mind staying in tonight.","마음은?","오늘은 집에 있어도 좋아","집에 있기 싫어","밤새 나가고 싶어"]],
+words:[["afford","(돈·시간의) 형편이 되다"],["imagine","상상하다"],["differently","다르게"],["stay in","집에 있다"]],
+rv:[["시간이 있으면 너를 도와줄 텐데.","If I had time, I'd help you."],["그건 살 형편이 안 돼.","I can't afford it."]]}),
+L('look','기대하고, 찾아보고','look 뒤에 붙는 말이 뜻을 바꿔요.',{
+core:[["I'm looking forward to it.","정말 기대돼."],["I'm looking for my keys.","열쇠를 찾고 있어."],["Let me look it up.","내가 찾아볼게."],["He turned down the offer, but it looks like a good one.","그는 제안을 거절했는데, 좋은 제안 같아 보여."]],
+why:[["look forward to + ~ing","to 뒤에 동사가 오면 ~ing예요. I'm looking forward to seeing you."],["look for / look up","look for는 물건을 찾아 헤매는 것, look up은 사전이나 인터넷에서 찾아보는 것."],["turn down","소리를 줄이다, 그리고 제안을 거절하다."]],
+quiz:[["곧 만나길 기대해.","I'm looking forward to seeing you.","I'm looking forward to see you.","I'm looking for seeing you."],["그 단어 찾아볼게.","I'll look up the word.","I'll look forward the word.","I'll look into the word up."]],
+dia:[["Our trip is next week!|Only one more week until the trip!","정말 기대된다고 말하세요","I'm really looking forward to it."],["Me too. Do you know the weather there?","찾아보겠다고 말하세요","Let me look it up."],["Thanks. What are you going to pack?","우산과 외투를 챙기겠다고 말하세요","I'm going to pack an umbrella and a coat."]],
+heard:[["She turned down the job because it was too far.","무슨 말인가요?","너무 멀어서 일자리를 거절했다","너무 멀어서 일찍 돌아왔다","멀어도 일을 시작했다"],["It looks like it's going to rain.","무슨 뜻인가요?","비가 올 것 같아","비를 찾고 있어","비를 기다리고 있어"]],
+words:[["look forward to","기대하다"],["look up","찾아보다"],["turn down","거절하다"],["pack","짐을 싸다"]],
+rv:[["주말이 기대돼.","I'm looking forward to the weekend."],["휴대폰을 찾고 있어.","I'm looking for my phone."]]})
+];

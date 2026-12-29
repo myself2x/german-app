@@ -177,6 +177,7 @@ function view(){
     ${az.key?'<div class="sub teal">✓ 말하기 채점 키가 저장돼 있어요</div>':'<div class="card"><label for="azkey"><b>말하기 채점 키</b> <span class="sub">(부모님이 한 번만)</span></label><input id="azkey" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Azure 키 붙여 넣기"><div class="sub">시작 버튼을 누르면 이 기기에 저장돼요.</div></div>'}
     <div class="grow"></div>
     <button class="main" data-act="go">${S.i?'이어서 풀기':'진단 시작하기'}</button>
+    <a class="sub" href="learn.html" style="text-align:center;font-weight:700">강의실로 가기 →</a>
     <button data-act="check">소리·채점 시험해 보기</button>
     <button class="link" data-act="azopen">${az.key?'채점 키 바꾸기':'지역 바꾸기'} (부모님용)</button>`;
   if(S.view==='pause')return `<h1>1일차 끝!<br>수고했어요.</h1><p>단어와 문법을 마쳤어요. 남은 건 듣기와 말하기예요. 소리를 들을 수 있는 조용한 곳에서 해 주세요.</p>${az.key?'':'<div class="card warn">말하기 채점 키가 아직 없어요. 부모님께 설정을 부탁해 주세요.</div><button data-act="azopen">채점 설정 열기</button>'}<div class="grow"></div><button class="main" data-act="go">지금 이어서 하기</button><button data-act="home">내일 할게요</button>`;
@@ -184,7 +185,7 @@ function view(){
     const st=stats(),low=st.filter(s=>s.n&&s.level<2).map(s=>NAMES[s.a]);
     return `<div class="sub teal">진단 결과</div><h1>수고했어요.<br>출발점을 찾았어요.</h1><div class="card">${st.map(s=>`<div style="padding:8px 0"><div class="row"><b>${NAMES[s.a]}</b><span class="sub">${s.n?LV[s.level]+' · '+s.right+'/'+s.n:'평가 못 함'}</span></div><div class="bar"><i class="${s.level<2?'low':''}" style="width:${s.n?Math.round(s.right/s.n*100):0}%"></i></div></div>`).join('')}</div>
     <div class="card soft">${low.length?'<b>'+low.join(', ')+'</b>부터 먼저 채워 가면 돼요.':'기초가 잘 잡혀 있어요. 더 높은 단계로 올라가요.'}<br>아래 버튼으로 결과를 복사해서 보내 주세요.</div>
-    <div class="grow"></div><button class="main" data-act="copy">결과 복사하기</button>${note?`<div class="sub">${esc(note)}</div>`:''}<textarea id="rep" readonly aria-label="결과 내용">${esc(report())}</textarea><button class="link" data-act="restart">처음부터 다시 풀기</button>`;
+    <div class="grow"></div><button class="main" data-act="copy">결과 복사하기</button><a class="sub" href="learn.html">강의 시작하기 →</a>${note?`<div class="sub">${esc(note)}</div>`:''}<textarea id="rep" readonly aria-label="결과 내용">${esc(report())}</textarea><button class="link" data-act="restart">처음부터 다시 풀기</button>`;
   }
   const q=BANK[S.i],idx=BANK.slice(0,S.i).filter(x=>x.a===q.a).length,total=BANK.filter(x=>x.a===q.a).length;
   const head=`<div class="row sub"><span>${S.i<50?'1일차':'2일차'} · ${NAMES[q.a]}</span><span>${idx+1} / ${total}</span></div><div class="bar"><i style="width:${Math.round(idx/total*100)}%"></i></div>`;

@@ -20,3 +20,8 @@ button.link{border:0;background:transparent;color:#55606B;font-size:13px;min-hei
 .q{font-size:22px;font-weight:700;line-height:1.5}
 input{width:100%;font-size:16px;padding:14px;border:1px solid #D8D5CE;border-radius:12px;margin:6px 0}
 textarea{width:100%;height:160px;font-size:12px;border-radius:12px;border:1px solid #D8D5CE;padding:10px}
+button.line{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;border-bottom:1px solid #ECEAE5;border-radius:0;text-align:left;font-weight:500;padding:10px 0;min-height:48px}
+button.right{border:2px solid #0F5E5A;background:#E4EFEC}
+button.wrong{border:2px solid #F2A93B;background:#FBE7C4}
+summary{cursor:pointer;min-height:32px}
+a{color:#0F5E5A}

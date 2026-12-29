@@ -91,7 +91,7 @@ async function recStop(){
 
 const btn=(act,label,cls='',dis=false)=>`<button class="${cls}" data-act="${act}" ${dis?'disabled':''}>${label}</button>`;
 function mic(){
-  if(!az.key)return '<div class="sub">채점 키가 없어요. 소리 내어 말한 뒤 다음으로 가세요. 키는 진단 평가 첫 화면에서 넣을 수 있어요.</div>';
+  if(!az.key)return `<div class="card warn"><b>말하기 채점을 켜려면 키를 한 번만 넣어 주세요.</b><input id="azkey" type="password" placeholder="마이크로소프트 키 붙여 넣기" autocomplete="off">${btn('key','저장하고 말하기 켜기')}<div class="sub">키 없이 하려면 소리 내어 말한 뒤 다음을 누르세요.</div></div>`;
   return V.mic?btn('stop','■ 다 말했어요','rec'):V.busy?btn('x','잠깐만요…','rec',true):btn('rec',V.res?'🎤 다시 말하기':'🎤 누르고 말하기','rec');
 }
 function feedback(){
@@ -146,6 +146,7 @@ app.addEventListener('click',async e=>{
   if(a==='rec')return recStart();
   if(a==='stop')return recStop();
   if(a==='home'){clear();V.screen='home';V.note=''}
+  else if(a==='key'){const k=document.getElementById('azkey').value.trim();if(!k)return;az.key=k;try{localStorage.setItem(AZ,JSON.stringify(az))}catch(e){}}
   else if(a==='show')V.show=true;
   else if(a==='show1')V.show=Math.max(V.show||0,1);
   else if(a==='show2')V.show=2;

@@ -25,3 +25,4 @@ button.right{border:2px solid #0F5E5A;background:#E4EFEC}
 button.wrong{border:2px solid #F2A93B;background:#FBE7C4}
 summary{cursor:pointer;min-height:32px}
 a{color:#0F5E5A}
+#app input{width:100%;box-sizing:border-box;min-height:48px;font-size:16px;padding:0 12px;margin:10px 0;border:1px solid #D8D5CE;border-radius:12px}

@@ -16,6 +16,7 @@ let mic=null,busy=false,note='',turn=0,playing=false,failed=false;
 // ---- sound: Microsoft voice when a key is set, the phone's own voice otherwise ----
 let ctx=null,sdkP=null;
 function audioCtx(){const C=window.AudioContext||window.webkitAudioContext;if(!ctx||ctx.state==='closed')ctx=new C();ctx.resume();return ctx}
+function session(type){try{if(navigator.audioSession)navigator.audioSession.type=type}catch(e){}}
 function loadSdk(){
   if(window.SpeechSDK)return Promise.resolve();
   return sdkP||(sdkP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='speechsdk.js';s.onload=ok;s.onerror=()=>{s.remove();sdkP=null;no(new Error('load'))};document.head.appendChild(s)}));
@@ -28,13 +29,14 @@ function ssml(text){
 function phoneVoice(text){
   return new Promise(ok=>{
     if(!('speechSynthesis' in window))return ok(false);
-    speechSynthesis.cancel();
+    speechSynthesis.cancel();setTimeout(()=>ok(false),15000);
     const parts=text.split('|').map(p=>p.trim().replace(/^[AB]:\s*/,''));
     parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang='en-US';u.rate=0.95;u.pitch=i%2?0.8:1.1;
       if(i===parts.length-1){u.onend=()=>ok(true);u.onerror=()=>ok(false)}speechSynthesis.speak(u)});
   });
 }
 async function play(text){
+  session('playback');
   voice='phone';if(!az.key)return phoneVoice(text);
   try{
     const a=audioCtx();await loadSdk();
@@ -51,7 +53,7 @@ async function play(text){
 // ---- recording and scoring ----
 function reset(){turn++;if(mic)mic.close();mic=null;busy=false;note='';failed=false}
 async function recStart(){
-  reset();if('speechSynthesis' in window)speechSynthesis.cancel();const me=turn;busy=true;draw();
+  reset();session('play-and-record');if('speechSynthesis' in window)speechSynthesis.cancel();const me=turn;busy=true;draw();
   let a,stream;
   try{a=audioCtx();stream=await navigator.mediaDevices.getUserMedia({audio:true})}
   catch(e){if(me!==turn)return;busy=false;failed=true;note='마이크를 쓸 수 없어요. 브라우저에서 마이크 허용을 눌러 주세요.';draw();return}
@@ -158,7 +160,7 @@ const setup=()=>`<h1>말하기 채점 설정</h1><p>부모님이 한 번만 넣�
 function checkView(){
   const btn=mic?'<button class="rec" data-act="stop">■ 다 말했어요</button>':busy?'<button class="rec" disabled>잠깐만요…</button>':'<button class="rec" data-act="rec">🎤 누르고 말하기</button>';
   const heard=voice==='ms'?'<div class="card soft">✓ 마이크로소프트 목소리로 나왔어요.</div>':voice==='phone'?'<div class="card warn">폰 기본 목소리로 나왔어요. 키나 인터넷을 확인해 주세요.</div>':'';
-  return `<div class="sub teal">시험해 보기</div><h1>소리와 채점이<br>되는지 확인해요</h1><p>진단 결과에는 들어가지 않아요.</p>
+  return `<div class="sub teal">시험해 보기</div><h1>소리와 채점이<br>되는지 확인해요</h1><p>진단 결과에는 들어가지 않아요.</p><div class="sub">소리가 안 나면: 무음 모드를 끄고 볼륨을 올린 뒤, 카카오톡 안이 아니라 사파리에서 열어 주세요.</div>
     <button data-act="checkplay" ${playing?'disabled':''}>${playing?'듣는 중…':'▶ 소리 듣기'}</button>${heard}
     <h2>이 문장을 읽어 주세요</h2><div class="card q" lang="en">${CHECK.text}</div>${btn}
     ${note?`<div class="card warn">${esc(note)}</div>`:''}${checked?`<div class="card soft">✓ 채점이 돼요. <b>${checked.score??checked.total}점</b><br>들린 말: ${esc(checked.text)}</div>`:''}
